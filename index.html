@@ -30,7 +30,7 @@
 <section id="workout" class="view">
   <div class="page-title"><p class="eyebrow">ENTRAÎNEMENT</p><h1 id="workoutTitle">Ta séance</h1><p class="muted" id="workoutSubtitle">Enregistre chaque série.</p></div>
   <div class="panel session-meta"><div><small>DURÉE</small><strong id="timer">00:00</strong></div><div><small>EXERCICES</small><strong id="exerciseCount">0</strong></div><div><small>SÉRIES FAITES</small><strong id="setsDone">0</strong></div></div>
-  <div id="exerciseList"></div>
+  <div class="panel free-builder" id="freeBuilder" hidden><b>Ajouter un élément à ta séance</b><label for="freeExerciseType">Type d’entraînement</label><select id="freeExerciseType" class="dark-select"><option value="strength">Musculation</option><option value="cardio">Cardio</option></select><label for="freeExerciseChoice">Exercice</label><select id="freeExerciseChoice" class="dark-select"></select><label for="freeExerciseName">Nom personnalisé (facultatif)</label><input id="freeExerciseName" type="text" placeholder="Ex. développé haltères"><button class="primary" id="freeAddExercise">＋ Ajouter à la séance</button><p class="hint">Ajoute autant d’exercices de musculation et d’activités cardio que tu le souhaites.</p></div><div id="exerciseList"></div>
   <div class="actions"><button class="primary" id="finishWorkout">Terminer et enregistrer</button><button class="secondary" id="cancelWorkout">Abandonner</button></div>
 </section>
 
