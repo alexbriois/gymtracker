@@ -163,7 +163,7 @@ async function checkForAppUpdate(){
  }catch(e){if(status)status.textContent=e.message||"Impossible de vérifier la mise à jour.";toast("Vérification impossible")}
  finally{if(btn){btn.disabled=false;btn.textContent="Vérifier les mises à jour"}}
 }
-document.getElementById("checkUpdateBtn").onclick=checkForAppUpdate;
+const updateButton=document.getElementById("checkUpdateBtn");if(updateButton)updateButton.onclick=checkForAppUpdate;
 if("serviceWorker"in navigator){
  navigator.serviceWorker.addEventListener("controllerchange",()=>{
   if(applyUpdateOnControllerChange){applyUpdateOnControllerChange=false;window.location.reload()}
