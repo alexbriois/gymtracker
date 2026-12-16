@@ -4,7 +4,12 @@ const PROGRAM=[
  {id:"upperB",day:"JEUDI",name:"Haut du corps B",desc:"Dos · Pectoraux · Épaules · Bras",ex:[["Développé incliné machine",3,12],["Tirage vertical prise neutre",3,12],["Pec deck inversé",3,15],["Élévations latérales assises",2,15],["Curl biceps assis",2,12],["Triceps corde",2,12]]},
  {id:"legsB",day:"SAMEDI",name:"Jambes B + gainage",desc:"Fessiers · Stabilité · Chaîne postérieure",ex:[["Leg curl assis",3,12],["Glute bridge machine",3,12],["Presse légère",2,15],["Abduction machine",2,15],["Bird dog",2,8],["Dead bug",2,8]]}
 ];
-const KEY="gymtracker_v1";
+,
+ {id:"fullBody",day:"AU CHOIX",name:"Full body débutant",desc:"Tout le corps · reprise progressive",ex:[["Chest press",3,12],["Tirage vertical",3,12],["Presse à cuisses",3,12],["Leg curl assis",2,12],["Élévations latérales assises",2,15],["Dead bug",2,8]]},
+ {id:"fullBodyExpress",day:"AU CHOIX",name:"Full body express",desc:"Séance complète · 35 à 40 min",ex:[["Presse à cuisses",3,10],["Développé incliné machine",3,10],["Rowing poitrine appuyée",3,12],["Hip thrust machine",2,12],["Triceps poulie",2,12]]},
+ {id:"upperLight",day:"AU CHOIX",name:"Haut du corps léger",desc:"Machines guidées · contrôle du mouvement",ex:[["Chest press",2,15],["Tirage vertical prise neutre",2,15],["Pec deck inversé",2,15],["Curl biceps assis",2,15],["Triceps corde",2,15]]},
+ {id:"cardioCore",day:"AU CHOIX",name:"Cardio + gainage",desc:"Endurance douce · stabilité",ex:[["Marche inclinée",1,15],["Bird dog",2,8],["Dead bug",2,8],["Planche inclinée",3,20]]},
+ {id:"lowerLight",day:"AU CHOIX",name:"Bas du corps léger",desc:"Jambes et fessiers · sans charge lombaire lourde",ex:[["Presse légère",3,15],["Leg curl assis",3,12],["Leg extension",2,15],["Abduction machine",2,15],["Mollets assis",2,15]]}const KEY="gymtracker_v1";
 let data=load(),active=null,startTime=null,tick=null,restInterval=null,restLeft=0;
 function load(){try{let d=JSON.parse(localStorage.getItem(KEY))||{};return {...d,sessions:d.sessions||[],weights:d.weights||[],waists:d.waists||[],goalWeight:d.goalWeight||null}}catch{return{sessions:[],weights:[],waists:[],goalWeight:null}}}
 function save(){localStorage.setItem(KEY,JSON.stringify(data));renderDashboard();renderProgress()}
@@ -26,6 +31,24 @@ function startWorkout(id){
  let p=PROGRAM.find(x=>x.id===id);active={id:p.id,name:p.name,exercises:p.ex.map(e=>({name:e[0],targetSets:e[1],targetReps:e[2],sets:Array.from({length:e[1]},()=>({kg:"",reps:String(e[2]),done:false}))}))};
  startTime=Date.now();document.getElementById("workoutTitle").textContent=p.name;document.getElementById("workoutSubtitle").textContent=p.desc;
  renderWorkout();go("workout");clearInterval(tick);tick=setInterval(()=>{let s=Math.floor((Date.now()-startTime)/1000);document.getElementById("timer").textContent=String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0")},1000);
+}
+const EXERCISE_IMAGES={
+ "Chest press":"Machine_Bench_Press","Tirage vertical":"Full_Range-Of-Motion_Lat_Pulldown","Tirage vertical prise neutre":"Full_Range-Of-Motion_Lat_Pulldown",
+ "Rowing poitrine appuyée":"Bent_Over_Two-Dumbbell_Row","Élévations latérales assises":"Cable_Seated_Lateral_Raise","Triceps poulie":"Low_Cable_Triceps_Extension","Triceps corde":"Cable_Rope_Overhead_Triceps_Extension",
+ "Curl biceps assis":"Incline_Inner_Biceps_Curl","Presse à cuisses":"Leg_Press","Presse légère":"Leg_Press","Leg curl assis":"Lying_Leg_Curls","Leg extension":"Leg_Extensions",
+ "Hip thrust machine":"Barbell_Hip_Thrust","Glute bridge machine":"Barbell_Hip_Thrust","Mollets assis":"Barbell_Seated_Calf_Raise",
+ "Développé incliné machine":"Hammer_Grip_Incline_DB_Bench_Press","Pec deck inversé":"Bent_Over_Dumbbell_Rear_Delt_Raise_With_Head_On_Bench",
+ "Bird dog":"Dead_Bug","Dead bug":"Dead_Bug","Marche inclinée":"Jogging_Treadmill"
+};
+function exerciseVisual(name){
+ const n=name.toLowerCase();let group="MUSCULATION",symbol="🏋️",detail="Mouvement contrôlé";
+ if(/presse|leg|mollet|abduction|hip thrust|glute/.test(n)){group="JAMBES & FESSIERS";symbol="🦵";detail="Bas du corps";}
+ if(/tirage|rowing/.test(n)){group="DOS";symbol="💪";detail="Tirage avec contrôle";}
+ if(/chest|développé|pec/.test(n)){group="PECTORAUX";symbol="🏋️";detail="Poussée guidée";}
+ if(/curl|triceps|élévations/.test(n)){group="BRAS & ÉPAULES";symbol="💪";detail="Isolation musculaire";}
+ if(/bird dog|dead bug|planche/.test(n)){group="GAINAGE";symbol="🧘";detail="Stabilité du tronc";}
+ const folder=EXERCISE_IMAGES[name],image=folder?'https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/'+folder+'/0.jpg':'';
+ return '<div class="exercise-visual">'+(image?'<img loading="lazy" src="'+image+'" alt="Démonstration de '+name+'" onerror="this.style.display=\'none\'">':'<span class="visual-symbol">'+symbol+'</span>')+'<div class="visual-caption"><b>'+group+'</b><small>'+detail+'</small></div></div>';
 }
 function renderWorkout(){
  document.getElementById("exerciseCount").textContent=active.exercises.length;
