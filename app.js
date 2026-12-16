@@ -76,11 +76,11 @@ const EXERCISE_IMAGES={
 };
 function exerciseVisual(name){
  const n=name.toLowerCase();let group="MUSCULATION",symbol="🏋️",detail="Mouvement contrôlé";
- if(/presse|leg|mollet|abduction|hip thrust|glute/.test(n)){group="JAMBES & FESSIERS";symbol="🦵";detail="Bas du corps";}
- if(/tirage|rowing/.test(n)){group="DOS";symbol="💪";detail="Tirage avec contrôle";}
- if(/chest|développé|pec/.test(n)){group="PECTORAUX";symbol="🏋️";detail="Poussée guidée";}
- if(/curl|triceps|élévations/.test(n)){group="BRAS & ÉPAULES";symbol="💪";detail="Isolation musculaire";}
  if(/bird dog|dead bug|planche/.test(n)){group="GAINAGE";symbol="🧘";detail="Stabilité du tronc";}
+ else if(/presse|leg|mollet|abduction|hip thrust|glute|ischio|quadriceps|fessier/.test(n)){group="JAMBES & FESSIERS";symbol="🦵";detail="Bas du corps";}
+ else if(/tirage|rowing/.test(n)){group="DOS";symbol="💪";detail="Tirage avec contrôle";}
+ else if(/chest|développé|pec/.test(n)){group="PECTORAUX";symbol="🏋️";detail="Poussée guidée";}
+ else if(/curl|triceps|élévations/.test(n)){group="BRAS & ÉPAULES";symbol="💪";detail="Isolation musculaire";}
  const folder=EXERCISE_IMAGES[name],image=folder?'https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/'+folder+'/0.jpg':'';
  return '<div class="exercise-visual">'+(image?'<img loading="lazy" src="'+image+'" alt="Démonstration de '+name+'" onerror="this.style.display=\'none\'">':'<span class="visual-symbol">'+symbol+'</span>')+'<div class="visual-caption"><b>'+group+'</b><small>'+detail+'</small></div></div>';
 }
@@ -99,11 +99,17 @@ function updateDone(){let n=active.exercises.reduce((a,e)=>a+e.sets.filter(s=>s.
 function startRest(sec){clearInterval(restInterval);restLeft=sec;let btn=document.querySelector(".rest-btn");if(btn)btn.textContent="⏱ 01:30";restInterval=setInterval(()=>{restLeft--;let m=String(Math.floor(restLeft/60)).padStart(2,"0"),s=String(restLeft%60).padStart(2,"0");let b=document.querySelector(".rest-btn");if(b)b.textContent=`⏱ ${m}:${s}`;if(restLeft<=0){clearInterval(restInterval);toast("Récupération terminée !");if(navigator.vibrate)navigator.vibrate(180)}},1000)}
 document.getElementById("finishWorkout").onclick=()=>{
  if(!active)return;
- let completed=active.exercises.some(e=>e.sets.some(s=>s.done));
- if(!completed){toast("Valide au moins une série");return}
+ const allSets=active.exercises.reduce((a,e)=>a+e.sets.length,0);
+ const doneSets=active.exercises.reduce((a,e)=>a+e.sets.filter(s=>s.done).length,0);
+ const missing=allSets-doneSets;
+ if(doneSets===0){toast("Valide au moins une série avant d'enregistrer");return}
+ const question=missing>0
+  ? "Il reste "+missing+" série(s) non validée(s) sur "+allSets+".\\n\\nVeux-tu quand même terminer et enregistrer la séance ?\\n\\nOK : enregistrer quand même\\nAnnuler : revenir à la séance pour compléter les séries."
+  : "Toutes les séries sont validées ("+doneSets+"/"+allSets+").\\n\\nConfirmer l'enregistrement définitif de cette séance ?";
+ if(!window.confirm(question))return;
  const session={id:"session_"+Date.now(),date:new Date().toISOString(),name:active.name,duration:Math.round((Date.now()-startTime)/60000),exercises:active.exercises.map(e=>({...e,sets:e.sets.map(s=>({...s}))}))};
  data.sessions.push(session);
- if(!save()){data.sessions.pop();return}
+ if(!save()){data.sessions.pop();saveDraft();return}
  clearDraft();active=null;startTime=null;clearInterval(tick);clearInterval(restInterval);
  toast("Séance enregistrée et vérifiée !");go("progress");
 };
