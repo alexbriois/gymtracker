@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#101713"><meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="GymTracker">
+<link rel="manifest" href="manifest.json"><link rel="icon" href="icon.svg" type="image/svg+xml">
+<title>GymTracker</title><link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand"><div class="logo">🏋️</div><div><b>GymTracker</b><small>TON CARNET D’ENTRAÎNEMENT</small></div></div>
+  <button class="icon-btn" id="installBtn" hidden aria-label="Installer">＋</button>
+</header>
+<main>
+<section id="dashboard" class="view active">
+  <div class="hero"><div><p class="eyebrow">ON CONSTRUIT DU SOLIDE</p><h1>Prêt à<br><em>progresser ?</em></h1><p class="muted">Chaque séance compte. Suis tes efforts, mesure tes progrès.</p></div><div class="hero-mark">GT</div></div>
+  <div class="stats">
+    <article class="stat"><span>SEANCES</span><strong id="totalSessions">0</strong><small>enregistrées</small></article>
+    <article class="stat"><span>POIDS ACTUEL</span><strong id="currentWeight">—</strong><small>kg</small></article>
+    <article class="stat"><span>VOLUME TOTAL</span><strong id="totalVolume">0</strong><small>kg soulevés</small></article>
+  </div>
+  <div class="section-head"><div><p class="eyebrow">TON PROGRAMME</p><h2>Cette semaine</h2></div><span class="pill">4 séances</span></div>
+  <div id="programCards" class="program-grid"></div>
+  <div class="section-head"><div><p class="eyebrow">SUIVI CORPOREL</p><h2>Ton évolution</h2></div><button class="text-btn" data-go="progress">Tout voir →</button></div>
+  <div class="panel"><div class="chart-head"><b>Poids corporel</b><span id="weightDelta" class="muted">Ajoute ta première mesure</span></div><canvas id="weightChart" height="160"></canvas></div>
+</section>
+
+<section id="workout" class="view">
+  <div class="page-title"><p class="eyebrow">ENTRAÎNEMENT</p><h1 id="workoutTitle">Ta séance</h1><p class="muted" id="workoutSubtitle">Enregistre chaque série.</p></div>
+  <div class="panel session-meta"><div><small>DURÉE</small><strong id="timer">00:00</strong></div><div><small>EXERCICES</small><strong id="exerciseCount">0</strong></div><div><small>SÉRIES FAITES</small><strong id="setsDone">0</strong></div></div>
+  <div id="exerciseList"></div>
+  <div class="actions"><button class="primary" id="finishWorkout">Terminer et enregistrer</button><button class="secondary" id="cancelWorkout">Abandonner</button></div>
+</section>
+
+<section id="progress" class="view">
+ <div class="page-title"><p class="eyebrow">TES RÉSULTATS</p><h1>Progression</h1><p class="muted">Les tendances se construisent séance après séance.</p></div>
+ <div class="panel"><div class="chart-head"><b>Évolution du poids</b><button class="text-btn" id="addWeightBtn">＋ Ajouter</button></div><canvas id="progressChart" height="190"></canvas><div id="weightHistory" class="history"></div></div>
+ <div class="panel"><div class="chart-head"><b>Historique des séances</b></div><div id="sessionHistory" class="history"></div></div>
+ <div class="panel"><b>Records par exercice</b><div id="records" class="history"></div></div>
+</section>
+
+<section id="settings" class="view">
+ <div class="page-title"><p class="eyebrow">PERSONNALISATION</p><h1>Réglages</h1><p class="muted">Tes données restent sur cet appareil.</p></div>
+ <div class="panel">
+  <label for="bodyWeight">Poids actuel (kg)</label><div class="inline-form"><input id="bodyWeight" type="number" min="1" max="400" step="0.1" placeholder="Ex. 115"><button class="primary small" id="saveWeight">Enregistrer</button></div>
+  <p class="hint">Ajoute une mesure chaque semaine pour suivre ta tendance.</p>
+ </div>
+ <div class="panel">
+  <b>Sauvegarde des données</b><p class="hint">Exporte régulièrement tes données pour ne pas les perdre si tu changes de téléphone ou de navigateur.</p>
+  <div class="button-row"><button class="secondary" id="exportData">Exporter mes données</button><label class="secondary file-label">Importer<input id="importData" type="file" accept="application/json"></label></div>
+ </div>
+ <div class="panel danger-panel"><b>Réinitialiser l’application</b><p class="hint">Supprime les séances et mesures enregistrées sur cet appareil.</p><button class="danger" id="resetData">Tout effacer</button></div>
+ <p class="footer-note">GymTracker · Version 1.0 · Application personnelle</p>
+</section>
+</main>
+<nav class="tabbar">
+ <button class="tab active" data-tab="dashboard"><span>⌂</span>Accueil</button>
+ <button class="tab" data-tab="workout"><span>＋</span>Séance</button>
+ <button class="tab" data-tab="progress"><span>↗</span>Progrès</button>
+ <button class="tab" data-tab="settings"><span>⚙</span>Réglages</button>
+</nav>
+<div id="toast" class="toast" role="status"></div>
+<script src="app.js"></script>
+</body></html>

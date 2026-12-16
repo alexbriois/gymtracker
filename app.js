@@ -1,0 +1,58 @@
+const PROGRAM=[
+ {id:"upperA",day:"LUNDI",name:"Haut du corps A",desc:"Pectoraux · Dos · Épaules · Bras",ex:[["Chest press",3,12],["Tirage vertical",3,12],["Rowing poitrine appuyée",3,12],["Élévations latérales assises",2,15],["Triceps poulie",2,12],["Curl biceps assis",2,12]]},
+ {id:"legsA",day:"MARDI",name:"Jambes A",desc:"Quadriceps · Ischios · Fessiers",ex:[["Presse à cuisses",3,12],["Leg curl assis",3,12],["Leg extension",3,12],["Hip thrust machine",2,12],["Mollets assis",2,15]]},
+ {id:"upperB",day:"JEUDI",name:"Haut du corps B",desc:"Dos · Pectoraux · Épaules · Bras",ex:[["Développé incliné machine",3,12],["Tirage vertical prise neutre",3,12],["Pec deck inversé",3,15],["Élévations latérales assises",2,15],["Curl biceps assis",2,12],["Triceps corde",2,12]]},
+ {id:"legsB",day:"SAMEDI",name:"Jambes B + gainage",desc:"Fessiers · Stabilité · Chaîne postérieure",ex:[["Leg curl assis",3,12],["Glute bridge machine",3,12],["Presse légère",2,15],["Abduction machine",2,15],["Bird dog",2,8],["Dead bug",2,8]]}
+];
+const KEY="gymtracker_v1";
+let data=load(),active=null,startTime=null,tick=null,restInterval=null,restLeft=0;
+function load(){try{return JSON.parse(localStorage.getItem(KEY))||{sessions:[],weights:[]}}catch{return{sessions:[],weights:[]}}}
+function save(){localStorage.setItem(KEY,JSON.stringify(data));renderDashboard();renderProgress()}
+function toast(s){let t=document.getElementById("toast");t.textContent=s;t.classList.add("show");setTimeout(()=>t.classList.remove("show"),2200)}
+function go(id){document.querySelectorAll(".view").forEach(v=>v.classList.toggle("active",v.id===id));document.querySelectorAll(".tab").forEach(b=>b.classList.toggle("active",b.dataset.tab===id));if(id==="progress")renderProgress();if(id==="dashboard")renderDashboard();window.scrollTo(0,0)}
+document.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>go(b.dataset.tab));
+document.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>go(b.dataset.go));
+function renderDashboard(){
+ document.getElementById("totalSessions").textContent=data.sessions.length;
+ let w=data.weights.at(-1);document.getElementById("currentWeight").textContent=w?Number(w.kg).toFixed(1):"—";
+ let volume=data.sessions.reduce((a,s)=>a+s.exercises.reduce((b,e)=>b+e.sets.filter(x=>x.done).reduce((c,x)=>c+(+x.kg||0)*(+x.reps||0),0),0),0);
+ document.getElementById("totalVolume").textContent=Math.round(volume).toLocaleString("fr-FR");
+ document.getElementById("programCards").innerHTML=PROGRAM.map(p=>`<button class="program-card" data-start="${p.id}"><span class="day">${p.day}</span><span class="arrow">↗</span><b>${p.name}</b><small>${p.desc}</small></button>`).join("");
+ document.querySelectorAll("[data-start]").forEach(b=>b.onclick=()=>startWorkout(b.dataset.start));
+ drawChart(document.getElementById("weightChart"),data.weights);
+ let delta=document.getElementById("weightDelta");if(data.weights.length>1){let d=data.weights.at(-1).kg-data.weights[0].kg;delta.textContent=(d>0?"+":"")+d.toFixed(1)+" kg depuis le début"}else delta.textContent="Ajoute tes mesures";
+}
+function startWorkout(id){
+ let p=PROGRAM.find(x=>x.id===id);active={id:p.id,name:p.name,exercises:p.ex.map(e=>({name:e[0],targetSets:e[1],targetReps:e[2],sets:Array.from({length:e[1]},()=>({kg:"",reps:String(e[2]),done:false}))}))};
+ startTime=Date.now();document.getElementById("workoutTitle").textContent=p.name;document.getElementById("workoutSubtitle").textContent=p.desc;
+ renderWorkout();go("workout");clearInterval(tick);tick=setInterval(()=>{let s=Math.floor((Date.now()-startTime)/1000);document.getElementById("timer").textContent=String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0")},1000);
+}
+function renderWorkout(){
+ document.getElementById("exerciseCount").textContent=active.exercises.length;
+ document.getElementById("exerciseList").innerHTML=active.exercises.map((e,i)=>`<article class="exercise"><h3>${i+1}. ${e.name}</h3><div class="target">${e.targetSets} séries · objectif ${e.targetReps} répétitions</div><div class="set-head"><span>SÉRIE</span><span>CHARGE (KG)</span><span>REPS</span><span>OK</span></div>${e.sets.map((s,j)=>`<div class="set-row"><span>${j+1}</span><input aria-label="Charge en kg" type="number" min="0" step="0.5" placeholder="kg" value="${s.kg}" data-e="${i}" data-s="${j}" data-k="kg"><input aria-label="Répétitions" type="number" min="0" step="1" value="${s.reps}" data-e="${i}" data-s="${j}" data-k="reps"><button class="check ${s.done?"done":""}" data-check-e="${i}" data-check-s="${j}">${s.done?"✓":"○"}</button></div>`).join("")}<div class="rest-row"><small>Récupération conseillée : 90 sec</small><button class="rest-btn" data-rest="90">▶ Démarrer 1:30</button></div></article>`).join("");
+ document.querySelectorAll("[data-k]").forEach(inp=>inp.onchange=()=>{let s=active.exercises[+inp.dataset.e].sets[+inp.dataset.s];s[inp.dataset.k]=inp.value});
+ document.querySelectorAll("[data-check-e]").forEach(b=>b.onclick=()=>{let s=active.exercises[+b.dataset.checkE].sets[+b.dataset.checkS];s.done=!s.done;renderWorkout()});
+ document.querySelectorAll("[data-rest]").forEach(b=>b.onclick=()=>startRest(+b.dataset.rest));
+ updateDone();
+}
+function updateDone(){let n=active.exercises.reduce((a,e)=>a+e.sets.filter(s=>s.done).length,0);document.getElementById("setsDone").textContent=n}
+function startRest(sec){clearInterval(restInterval);restLeft=sec;let btn=document.querySelector(".rest-btn");if(btn)btn.textContent="⏱ 01:30";restInterval=setInterval(()=>{restLeft--;let m=String(Math.floor(restLeft/60)).padStart(2,"0"),s=String(restLeft%60).padStart(2,"0");let b=document.querySelector(".rest-btn");if(b)b.textContent=`⏱ ${m}:${s}`;if(restLeft<=0){clearInterval(restInterval);toast("Récupération terminée !");if(navigator.vibrate)navigator.vibrate(180)}},1000)}
+document.getElementById("finishWorkout").onclick=()=>{if(!active)return;let completed=active.exercises.some(e=>e.sets.some(s=>s.done));if(!completed){toast("Valide au moins une série");return}data.sessions.push({date:new Date().toISOString(),name:active.name,duration:Math.round((Date.now()-startTime)/60000),exercises:active.exercises});save();active=null;clearInterval(tick);clearInterval(restInterval);toast("Séance enregistrée !");go("progress")};
+document.getElementById("cancelWorkout").onclick=()=>{if(confirm("Abandonner cette séance ?")){active=null;clearInterval(tick);clearInterval(restInterval);go("dashboard")}};
+document.getElementById("saveWeight").onclick=()=>{let v=+document.getElementById("bodyWeight").value;if(!v||v<1||v>400){toast("Entre un poids valide");return}data.weights.push({date:new Date().toISOString(),kg:v});data.weights.sort((a,b)=>a.date.localeCompare(b.date));save();document.getElementById("bodyWeight").value="";toast("Poids enregistré")};
+document.getElementById("addWeightBtn").onclick=()=>{go("settings");document.getElementById("bodyWeight").focus()};
+function drawChart(canvas,items){if(!canvas)return;let dpr=window.devicePixelRatio||1,w=canvas.clientWidth||300,h=canvas.height;canvas.width=w*dpr;canvas.height=h*dpr;let c=canvas.getContext("2d");c.scale(dpr,dpr);c.clearRect(0,0,w,h);if(!items.length){c.fillStyle="#9aaba0";c.font="12px sans-serif";c.fillText("Tes mesures apparaîtront ici.",8,30);return}let vals=items.map(x=>+x.kg),min=Math.min(...vals)-1,max=Math.max(...vals)+1;if(max===min)max=min+1;let pad=24;let pts=vals.map((v,i)=>({x:pad+(w-2*pad)*(items.length===1?.5:i/(items.length-1)),y:h-pad-(v-min)/(max-min)*(h-2*pad)}));c.strokeStyle="#2a3a2f";c.lineWidth=1;for(let i=0;i<4;i++){let y=pad+i*(h-2*pad)/3;c.beginPath();c.moveTo(pad,y);c.lineTo(w-pad,y);c.stroke()}c.strokeStyle="#57d18a";c.lineWidth=2.5;c.beginPath();pts.forEach((p,i)=>i?c.lineTo(p.x,p.y):c.moveTo(p.x,p.y));c.stroke();pts.forEach((p,i)=>{c.fillStyle="#57d18a";c.beginPath();c.arc(p.x,p.y,4,0,Math.PI*2);c.fill();if(i===pts.length-1){c.fillStyle="#f2f7f3";c.font="bold 11px sans-serif";c.fillText(vals[i].toFixed(1)+" kg",Math.min(p.x+7,w-55),p.y-9)}})}
+function renderProgress(){
+ drawChart(document.getElementById("progressChart"),data.weights);
+ document.getElementById("weightHistory").innerHTML=data.weights.slice().reverse().map(w=>`<div class="history-item"><div>${new Date(w.date).toLocaleDateString("fr-FR",{day:"2-digit",month:"short",year:"numeric"})}</div><strong>${(+w.kg).toFixed(1)} kg</strong></div>`).join("")||'<p class="hint">Aucune mesure enregistrée.</p>';
+ document.getElementById("sessionHistory").innerHTML=data.sessions.slice().reverse().map(s=>`<div class="history-item"><div><b>${s.name}</b><small>${new Date(s.date).toLocaleDateString("fr-FR")} · ${s.duration} min · ${s.exercises.reduce((a,e)=>a+e.sets.filter(x=>x.done).length,0)} séries validées</small></div><strong>✓</strong></div>`).join("")||'<p class="hint">Tes séances terminées apparaîtront ici.</p>';
+ let best={};data.sessions.forEach(s=>s.exercises.forEach(e=>e.sets.filter(x=>x.done).forEach(x=>{let k=+x.kg||0;if(k>(best[e.name]||0))best[e.name]=k})));
+ document.getElementById("records").innerHTML=Object.entries(best).map(([n,k])=>`<div class="history-item"><div>${n}</div><strong>${k} kg</strong></div>`).join("")||'<p class="hint">Valide des séries avec une charge pour créer tes records.</p>';
+}
+document.getElementById("exportData").onclick=()=>{let blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"}),a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="gymtracker-sauvegarde.json";a.click();URL.revokeObjectURL(a.href);toast("Export prêt")};
+document.getElementById("importData").onchange=async e=>{try{let f=e.target.files[0];if(!f)return;let obj=JSON.parse(await f.text());if(!Array.isArray(obj.sessions)||!Array.isArray(obj.weights))throw Error();data=obj;save();toast("Données importées")}catch{toast("Fichier de sauvegarde invalide")}e.target.value=""};
+document.getElementById("resetData").onclick=()=>{if(confirm("Effacer définitivement toutes tes données GymTracker sur cet appareil ?")){data={sessions:[],weights:[]};save();toast("Données effacées")}};
+let deferredPrompt;window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferredPrompt=e;document.getElementById("installBtn").hidden=false});
+document.getElementById("installBtn").onclick=async()=>{if(deferredPrompt){deferredPrompt.prompt();deferredPrompt=null}else toast('Sur iPhone : Safari > Partager > Sur l’écran d’accueil')};
+if("serviceWorker"in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
+renderDashboard();renderProgress();
