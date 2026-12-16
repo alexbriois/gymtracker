@@ -16,7 +16,7 @@
 <main>
 <section id="dashboard" class="view active">
   <div class="hero"><div><p class="eyebrow">ON CONSTRUIT DU SOLIDE</p><h1>Prêt à<br><em>progresser ?</em></h1><p class="muted">Chaque séance compte. Suis tes efforts, mesure tes progrès.</p></div><div class="hero-mark">GT</div></div>
-  <div class="stats">
+  <div class="panel goal-panel"><div class="chart-head"><b>Objectif de perte de poids</b><span id="goalPercent" class="pill">À définir</span></div><div class="goal-numbers"><div><small>Départ</small><strong id="startWeight">—</strong></div><div><small>Actuel</small><strong id="goalCurrent">—</strong></div><div><small>Objectif</small><strong id="targetWeight">—</strong></div></div><div class="goal-track"><span id="goalBar"></span></div><p class="hint" id="goalMessage">Définis ton objectif dans Réglages.</p></div><div class="stats">
     <article class="stat"><span>SEANCES</span><strong id="totalSessions">0</strong><small>enregistrées</small></article>
     <article class="stat"><span>POIDS ACTUEL</span><strong id="currentWeight">—</strong><small>kg</small></article>
     <article class="stat"><span>VOLUME TOTAL</span><strong id="totalVolume">0</strong><small>kg soulevés</small></article>
@@ -37,7 +37,7 @@
 <section id="progress" class="view">
  <div class="page-title"><p class="eyebrow">TES RÉSULTATS</p><h1>Progression</h1><p class="muted">Les tendances se construisent séance après séance.</p></div>
  <div class="panel"><div class="chart-head"><b>Évolution du poids</b><button class="text-btn" id="addWeightBtn">＋ Ajouter</button></div><canvas id="progressChart" height="190"></canvas><div id="weightHistory" class="history"></div></div>
- <div class="panel"><div class="chart-head"><b>Historique des séances</b></div><div id="sessionHistory" class="history"></div></div>
+ <div class="panel"><div class="chart-head"><b>Tour de taille</b><button class="text-btn" id="addWaistBtn">＋ Ajouter</button></div><canvas id="waistChart" height="150"></canvas><div id="waistHistory" class="history"></div></div><div class="panel"><div class="chart-head"><b>Progression par exercice</b><select id="exerciseSelect" class="dark-select"><option value="">Choisir un exercice</option></select></div><canvas id="exerciseChart" height="180"></canvas><div id="nextLoadHint" class="hint">Sélectionne un exercice pour voir tes charges et la prochaine progression.</div></div><div class="panel"><div class="chart-head"><b>Photos avant / après</b><span class="hint">Privées sur cet appareil</span></div><label class="secondary file-label">＋ Ajouter une photo<input id="photoInput" type="file" accept="image/*" multiple></label><div id="photoGallery" class="photo-grid"></div></div><div class="panel"><div class="chart-head"><b>Historique des séances</b></div><div id="sessionHistory" class="history"></div></div>
  <div class="panel"><b>Records par exercice</b><div id="records" class="history"></div></div>
 </section>
 
@@ -45,8 +45,10 @@
  <div class="page-title"><p class="eyebrow">PERSONNALISATION</p><h1>Réglages</h1><p class="muted">Tes données restent sur cet appareil.</p></div>
  <div class="panel">
   <label for="bodyWeight">Poids actuel (kg)</label><div class="inline-form"><input id="bodyWeight" type="number" min="1" max="400" step="0.1" placeholder="Ex. 115"><button class="primary small" id="saveWeight">Enregistrer</button></div>
-  <p class="hint">Ajoute une mesure chaque semaine pour suivre ta tendance.</p>
+  <p class="hint">Ajoute une mesure chaque semaine pour suivre ta tendance.</p><label for="goalWeight">Poids cible (kg)</label><div class="inline-form"><input id="goalWeight" type="number" min="1" max="400" step="0.1" placeholder="Ex. 90"><button class="primary small" id="saveGoal">Définir</button></div>
  </div>
+ <div class="panel"><label for="waistInput">Tour de taille (cm)</label><div class="inline-form"><input id="waistInput" type="number" min="30" max="250" step="0.5" placeholder="Ex. 105"><button class="primary small" id="saveWaist">Enregistrer</button></div><p class="hint">Mesure au même endroit, dans les mêmes conditions.</p></div>
+ <div class="panel"><b>Sauvegarde cloud</b><p class="hint">La synchronisation cloud sécurisée nécessite un compte et un service dédié. Elle sera activée après configuration ; tes données restent pour le moment sur cet appareil. Continue à utiliser l’export JSON en sauvegarde.</p></div>
  <div class="panel">
   <b>Sauvegarde des données</b><p class="hint">Exporte régulièrement tes données pour ne pas les perdre si tu changes de téléphone ou de navigateur.</p>
   <div class="button-row"><button class="secondary" id="exportData">Exporter mes données</button><label class="secondary file-label">Importer<input id="importData" type="file" accept="application/json"></label></div>
