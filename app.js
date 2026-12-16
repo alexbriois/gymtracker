@@ -54,15 +54,17 @@ function renderDashboard(){
  let w=data.weights.at(-1);document.getElementById("currentWeight").textContent=w?Number(w.kg).toFixed(1):"—";renderGoal();
  let volume=data.sessions.reduce((a,s)=>a+s.exercises.reduce((b,e)=>b+e.sets.filter(x=>x.done).reduce((c,x)=>c+(+x.kg||0)*(+x.reps||0),0),0),0);
  document.getElementById("totalVolume").textContent=Math.round(volume).toLocaleString("fr-FR");
- document.getElementById("programCards").innerHTML=PROGRAM.map(p=>`<button class="program-card" data-start="${p.id}"><span class="day">${p.day}</span><span class="arrow">↗</span><b>${p.name}</b><small>${p.desc}</small></button>`).join("");
+ document.getElementById("programCards").innerHTML="<button class=\"program-card free-session-card\" data-start=\"free\"><span class=\"day\">À LA CARTE</span><span class=\"arrow\">＋</span><b>Entraînement libre</b><small>Compose ta séance : musculation, cardio ou les deux</small></button>"+PROGRAM.map(p=>`<button class="program-card" data-start="${p.id}"><span class="day">${p.day}</span><span class="arrow">↗</span><b>${p.name}</b><small>${p.desc}</small></button>`).join("");
  document.querySelectorAll("[data-start]").forEach(b=>b.onclick=()=>startWorkout(b.dataset.start));
  drawChart(document.getElementById("weightChart"),data.weights);
  let delta=document.getElementById("weightDelta");if(data.weights.length>1){let d=data.weights.at(-1).kg-data.weights[0].kg;delta.textContent=(d>0?"+":"")+d.toFixed(1)+" kg depuis le début"}else delta.textContent="Ajoute tes mesures";
 }
 function startWorkout(id){
- let p=PROGRAM.find(x=>x.id===id);if(!p)return;
- active={id:p.id,name:p.name,exercises:p.ex.map(e=>({name:e[0],targetSets:e[1],targetReps:e[2],sets:Array.from({length:e[1]},()=>({kg:"",reps:String(e[2]),done:false}))}))};
- startTime=Date.now();document.getElementById("workoutTitle").textContent=p.name;document.getElementById("workoutSubtitle").textContent=p.desc;
+ let p=PROGRAM.find(x=>x.id===id);
+ if(id==="free"){active={id:"free",name:"Entraînement libre",free:true,exercises:[]};}
+ else{if(!p)return;active={id:p.id,name:p.name,exercises:p.ex.map(e=>({type:"strength",name:e[0],targetSets:e[1],targetReps:e[2],sets:Array.from({length:e[1]},()=>({kg:"",reps:String(e[2]),done:false}))}))};}
+ startTime=Date.now();document.getElementById("workoutTitle").textContent=active.name;document.getElementById("workoutSubtitle").textContent=active.free?"Compose ta séance en ajoutant musculation et cardio.":p.desc;
+ document.getElementById("freeBuilder").hidden=!active.free;if(active.free)populateFreeChoices();
  saveDraft();renderWorkout();go("workout");startTimer();
 }
 const EXERCISE_IMAGES={
@@ -85,15 +87,27 @@ function exerciseVisual(name){
 }
 function renderWorkout(){
  document.getElementById("exerciseCount").textContent=active.exercises.length;
- document.getElementById("exerciseList").innerHTML=active.exercises.map((e,i)=>`<article class="exercise"><h3>${i+1}. ${e.name}</h3>${exerciseVisual(e.name)}<div class="target">${e.targetSets} séries · objectif ${e.targetReps} répétitions</div><div class="set-head"><span>SÉRIE</span><span>CHARGE (KG)</span><span>REPS</span><span>OK</span></div>${e.sets.map((s,j)=>`<div class="set-row"><span>${j+1}</span><input aria-label="Charge en kg" type="number" min="0" step="0.5" placeholder="kg" value="${s.kg}" data-e="${i}" data-s="${j}" data-k="kg"><input aria-label="Répétitions" type="number" min="0" step="1" value="${s.reps}" data-e="${i}" data-s="${j}" data-k="reps"><button class="check ${s.done?"done":""}" data-check-e="${i}" data-check-s="${j}">${s.done?"✓":"○"}</button></div>`).join("")}<div class="rest-row"><small>Récupération conseillée : 90 sec</small><button class="rest-btn" data-rest="90">▶ Démarrer 1:30</button></div></article>`).join("");
- document.querySelectorAll("[data-k]").forEach(inp=>{
- const update=()=>{let s=active.exercises[+inp.dataset.e].sets[+inp.dataset.s];s[inp.dataset.k]=inp.value;saveDraft()};
- inp.addEventListener("input",update);inp.addEventListener("change",update);
- });
+ document.getElementById("exerciseList").innerHTML=active.exercises.map((e,i)=>{
+  const cardio=e.type==="cardio",s=e.sets[0];let fields="";
+  if(cardio)fields='<div class="set-head"><span>ACTIVITÉ</span><span>DURÉE (MIN)</span><span>DISTANCE (KM)</span><span>OK</span></div><div class="set-row cardio-row"><span>1</span><input aria-label="Durée en minutes" type="number" min="0" step="1" placeholder="min" value="'+(s.minutes||"")+'" data-e="'+i+'" data-s="0" data-k="minutes"><input aria-label="Distance en kilomètres" type="number" min="0" step="0.1" placeholder="km" value="'+(s.km||"")+'" data-e="'+i+'" data-s="0" data-k="km"><button class="check '+(s.done?"done":"")+'" data-check-e="'+i+'" data-check-s="0">'+(s.done?"✓":"○")+'</button></div>';
+  else fields='<div class="target">'+e.targetSets+' séries · objectif '+e.targetReps+' répétitions</div><div class="set-head"><span>SÉRIE</span><span>CHARGE (KG)</span><span>REPS</span><span>OK</span></div>'+e.sets.map((x,j)=>'<div class="set-row"><span>'+(j+1)+'</span><input aria-label="Charge en kg" type="number" min="0" step="0.5" placeholder="kg" value="'+x.kg+'" data-e="'+i+'" data-s="'+j+'" data-k="kg"><input aria-label="Répétitions" type="number" min="0" step="1" value="'+x.reps+'" data-e="'+i+'" data-s="'+j+'" data-k="reps"><button class="check '+(x.done?"done":"")+'" data-check-e="'+i+'" data-check-s="'+j+'">'+(x.done?"✓":"○")+'</button></div>').join("");
+  return '<article class="exercise"><h3>'+(i+1)+'. '+e.name+'</h3>'+exerciseVisual(e.name)+fields+(cardio?"":'<div class="rest-row"><small>Récupération conseillée : 90 sec</small><button class="rest-btn" data-rest="90">▶ Démarrer 1:30</button></div>')+'</article>';
+ }).join("")||'<div class="panel"><p class="hint">Ta séance est vide. Ajoute un exercice de musculation ou une activité cardio ci-dessus.</p></div>';
+ document.querySelectorAll("[data-k]").forEach(inp=>{const update=()=>{let s=active.exercises[+inp.dataset.e].sets[+inp.dataset.s];s[inp.dataset.k]=inp.value;saveDraft()};inp.addEventListener("input",update);inp.addEventListener("change",update)});
  document.querySelectorAll("[data-check-e]").forEach(b=>b.onclick=()=>{let s=active.exercises[+b.dataset.checkE].sets[+b.dataset.checkS];s.done=!s.done;saveDraft();renderWorkout()});
- document.querySelectorAll("[data-rest]").forEach(b=>b.onclick=()=>startRest(+b.dataset.rest));
- updateDone();
+ document.querySelectorAll("[data-rest]").forEach(b=>b.onclick=()=>startRest(+b.dataset.rest));updateDone();
 }
+const FREE_CHOICES={strength:["Chest press","Presse à cuisses","Leg curl assis","Leg extension","Tirage vertical","Rowing poitrine appuyée","Développé incliné machine","Élévations latérales assises","Curl biceps assis","Triceps poulie","Hip thrust machine","Mollets assis","Abdominaux","Gainage","Autre exercice"],cardio:["Tapis de course","Vélo","Vélo elliptique","Rameur","Escalier / Stairmaster","Marche extérieure","Course extérieure","Autre activité cardio"]};
+function populateFreeChoices(){const type=document.getElementById("freeExerciseType").value,select=document.getElementById("freeExerciseChoice");select.innerHTML=FREE_CHOICES[type].map(n=>'<option value="'+n+'">'+n+'</option>').join("")}
+document.getElementById("freeExerciseType").onchange=populateFreeChoices;
+document.getElementById("freeAddExercise").onclick=()=>{
+ if(!active||!active.free)return;
+ const type=document.getElementById("freeExerciseType").value,choice=document.getElementById("freeExerciseChoice").value,custom=document.getElementById("freeExerciseName").value.trim(),name=custom||choice;
+ if(!name){toast("Choisis un exercice");return}
+ if(type==="cardio")active.exercises.push({type:"cardio",name,targetSets:1,targetReps:0,sets:[{minutes:"",km:"",done:false}]});
+ else active.exercises.push({type:"strength",name,targetSets:3,targetReps:12,sets:Array.from({length:3},()=>({kg:"",reps:"12",done:false}))});
+ document.getElementById("freeExerciseName").value="";saveDraft();renderWorkout();toast(name+" ajouté");
+};
 function updateDone(){let n=active.exercises.reduce((a,e)=>a+e.sets.filter(s=>s.done).length,0);document.getElementById("setsDone").textContent=n}
 function startRest(sec){clearInterval(restInterval);restLeft=sec;let btn=document.querySelector(".rest-btn");if(btn)btn.textContent="⏱ 01:30";restInterval=setInterval(()=>{restLeft--;let m=String(Math.floor(restLeft/60)).padStart(2,"0"),s=String(restLeft%60).padStart(2,"0");let b=document.querySelector(".rest-btn");if(b)b.textContent=`⏱ ${m}:${s}`;if(restLeft<=0){clearInterval(restInterval);toast("Récupération terminée !");if(navigator.vibrate)navigator.vibrate(180)}},1000)}
 document.getElementById("finishWorkout").onclick=()=>{
@@ -123,7 +137,7 @@ function renderProgress(){
  const done=s.exercises.flatMap(e=>e.sets.filter(x=>x.done).map(x=>({...x,exercise:e.name})));
  const volume=done.reduce((a,x)=>a+(Number(x.kg)||0)*(Number(x.reps)||0),0);
  const max=done.reduce((a,x)=>Math.max(a,Number(x.kg)||0),0);
- return '<details class="session-detail"><summary><div><b>'+s.name+'</b><small>'+new Date(s.date).toLocaleDateString("fr-FR")+' · '+(s.duration||0)+' min · '+done.length+' séries</small></div><strong>'+Math.round(volume).toLocaleString("fr-FR")+' kg</strong></summary><div class="session-metrics"><span><small>Volume total</small><b>'+Math.round(volume).toLocaleString("fr-FR")+' kg</b></span><span><small>Charge max</small><b>'+max+' kg</b></span><span><small>Exercices</small><b>'+s.exercises.length+'</b></span><span><small>Séries validées</small><b>'+done.length+'</b></span></div>'+s.exercises.map(e=>{const sets=e.sets.filter(x=>x.done);return '<div class="session-exercise"><b>'+e.name+'</b><small>'+(sets.length?sets.map(x=>(x.kg||0)+' kg × '+(x.reps||0)+' reps').join(' · '):'Aucune série validée')+'</small></div>'}).join("")+'</details>';
+ return '<details class="session-detail"><summary><div><b>'+s.name+'</b><small>'+new Date(s.date).toLocaleDateString("fr-FR")+' · '+(s.duration||0)+' min · '+done.length+' séries</small></div><strong>'+Math.round(volume).toLocaleString("fr-FR")+' kg</strong></summary><div class="session-metrics"><span><small>Volume total</small><b>'+Math.round(volume).toLocaleString("fr-FR")+' kg</b></span><span><small>Charge max</small><b>'+max+' kg</b></span><span><small>Exercices</small><b>'+s.exercises.length+'</b></span><span><small>Séries validées</small><b>'+done.length+'</b></span></div>'+s.exercises.map(e=>{const sets=e.sets.filter(x=>x.done);return '<div class="session-exercise"><b>'+e.name+'</b><small>'+(sets.length?e.type==='cardio'?sets.map(x=>(x.minutes||0)+' min · '+(x.km||0)+' km').join(' · '):sets.map(x=>(x.kg||0)+' kg × '+(x.reps||0)+' reps').join(' · '):'Aucune série validée')+'</small></div>'}).join("")+'</details>';
 }).join("")||'<p class="hint">Tes séances terminées apparaîtront ici.</p>';
  let best={};data.sessions.forEach(s=>s.exercises.forEach(e=>e.sets.filter(x=>x.done).forEach(x=>{let k=+x.kg||0;if(k>(best[e.name]||0))best[e.name]=k})));
  document.getElementById("records").innerHTML=Object.entries(best).map(([n,k])=>`<div class="history-item"><div>${n}</div><strong>${k} kg</strong></div>`).join("")||'<p class="hint">Valide des séries avec une charge pour créer tes records.</p>';
