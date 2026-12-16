@@ -11,8 +11,41 @@ const PROGRAM=[
 ];
 const KEY="gymtracker_v1";
 let data=load(),active=null,startTime=null,tick=null,restInterval=null,restLeft=0;
+const DRAFT_KEY="gymtracker_active_draft_v1";
+function saveDraft(){
+ if(!active)return true;
+ try{
+  localStorage.setItem(DRAFT_KEY,JSON.stringify({active,startTime,updatedAt:Date.now()}));
+  return true;
+ }catch(e){toast("Impossible de sauvegarder la séance sur cet appareil");return false}
+}
+function clearDraft(){try{localStorage.removeItem(DRAFT_KEY)}catch(e){}}
+function restoreDraft(){
+ try{
+  const raw=localStorage.getItem(DRAFT_KEY);if(!raw)return false;
+  const draft=JSON.parse(raw);
+  if(!draft||!draft.active||!Array.isArray(draft.active.exercises))return false;
+  active=draft.active;startTime=Number(draft.startTime)||Date.now();
+  document.getElementById("workoutTitle").textContent=active.name||"Séance en cours";
+  document.getElementById("workoutSubtitle").textContent="Séance récupérée automatiquement · tes séries sont sauvegardées";
+  renderWorkout();go("workout");startTimer();
+  toast("Séance en cours restaurée");
+  return true;
+ }catch(e){return false}
+}
+function startTimer(){
+ clearInterval(tick);
+ const update=()=>{const s=Math.max(0,Math.floor((Date.now()-startTime)/1000));const el=document.getElementById("timer");if(el)el.textContent=String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0")};
+ update();tick=setInterval(update,1000);
+}
+window.addEventListener("pagehide",saveDraft);
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden")saveDraft()});
 function load(){try{let d=JSON.parse(localStorage.getItem(KEY))||{};return {...d,sessions:d.sessions||[],weights:d.weights||[],waists:d.waists||[],goalWeight:d.goalWeight||null}}catch{return{sessions:[],weights:[],waists:[],goalWeight:null}}}
-function save(){localStorage.setItem(KEY,JSON.stringify(data));renderDashboard();renderProgress()}
+function save(){
+ try{localStorage.setItem(KEY,JSON.stringify(data));renderDashboard();renderProgress();
+restoreDraft();return true}
+ catch(e){toast("Enregistrement impossible : espace de stockage indisponible");return false}
+}
 function toast(s){let t=document.getElementById("toast");t.textContent=s;t.classList.add("show");setTimeout(()=>t.classList.remove("show"),2200)}
 function go(id){document.querySelectorAll(".view").forEach(v=>v.classList.toggle("active",v.id===id));document.querySelectorAll(".tab").forEach(b=>b.classList.toggle("active",b.dataset.tab===id));if(id==="progress")renderProgress();if(id==="dashboard")renderDashboard();window.scrollTo(0,0)}
 document.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>go(b.dataset.tab));
@@ -28,9 +61,10 @@ function renderDashboard(){
  let delta=document.getElementById("weightDelta");if(data.weights.length>1){let d=data.weights.at(-1).kg-data.weights[0].kg;delta.textContent=(d>0?"+":"")+d.toFixed(1)+" kg depuis le début"}else delta.textContent="Ajoute tes mesures";
 }
 function startWorkout(id){
- let p=PROGRAM.find(x=>x.id===id);active={id:p.id,name:p.name,exercises:p.ex.map(e=>({name:e[0],targetSets:e[1],targetReps:e[2],sets:Array.from({length:e[1]},()=>({kg:"",reps:String(e[2]),done:false}))}))};
+ let p=PROGRAM.find(x=>x.id===id);if(!p)return;
+ active={id:p.id,name:p.name,exercises:p.ex.map(e=>({name:e[0],targetSets:e[1],targetReps:e[2],sets:Array.from({length:e[1]},()=>({kg:"",reps:String(e[2]),done:false}))}))};
  startTime=Date.now();document.getElementById("workoutTitle").textContent=p.name;document.getElementById("workoutSubtitle").textContent=p.desc;
- renderWorkout();go("workout");clearInterval(tick);tick=setInterval(()=>{let s=Math.floor((Date.now()-startTime)/1000);document.getElementById("timer").textContent=String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0")},1000);
+ saveDraft();renderWorkout();go("workout");startTimer();
 }
 const EXERCISE_IMAGES={
  "Chest press":"Machine_Bench_Press","Tirage vertical":"Full_Range-Of-Motion_Lat_Pulldown","Tirage vertical prise neutre":"Full_Range-Of-Motion_Lat_Pulldown",
@@ -53,15 +87,27 @@ function exerciseVisual(name){
 function renderWorkout(){
  document.getElementById("exerciseCount").textContent=active.exercises.length;
  document.getElementById("exerciseList").innerHTML=active.exercises.map((e,i)=>`<article class="exercise"><h3>${i+1}. ${e.name}</h3>${exerciseVisual(e.name)}<div class="target">${e.targetSets} séries · objectif ${e.targetReps} répétitions</div><div class="set-head"><span>SÉRIE</span><span>CHARGE (KG)</span><span>REPS</span><span>OK</span></div>${e.sets.map((s,j)=>`<div class="set-row"><span>${j+1}</span><input aria-label="Charge en kg" type="number" min="0" step="0.5" placeholder="kg" value="${s.kg}" data-e="${i}" data-s="${j}" data-k="kg"><input aria-label="Répétitions" type="number" min="0" step="1" value="${s.reps}" data-e="${i}" data-s="${j}" data-k="reps"><button class="check ${s.done?"done":""}" data-check-e="${i}" data-check-s="${j}">${s.done?"✓":"○"}</button></div>`).join("")}<div class="rest-row"><small>Récupération conseillée : 90 sec</small><button class="rest-btn" data-rest="90">▶ Démarrer 1:30</button></div></article>`).join("");
- document.querySelectorAll("[data-k]").forEach(inp=>inp.onchange=()=>{let s=active.exercises[+inp.dataset.e].sets[+inp.dataset.s];s[inp.dataset.k]=inp.value});
- document.querySelectorAll("[data-check-e]").forEach(b=>b.onclick=()=>{let s=active.exercises[+b.dataset.checkE].sets[+b.dataset.checkS];s.done=!s.done;renderWorkout()});
+ document.querySelectorAll("[data-k]").forEach(inp=>{
+ const update=()=>{let s=active.exercises[+inp.dataset.e].sets[+inp.dataset.s];s[inp.dataset.k]=inp.value;saveDraft()};
+ inp.addEventListener("input",update);inp.addEventListener("change",update);
+ });
+ document.querySelectorAll("[data-check-e]").forEach(b=>b.onclick=()=>{let s=active.exercises[+b.dataset.checkE].sets[+b.dataset.checkS];s.done=!s.done;saveDraft();renderWorkout()});
  document.querySelectorAll("[data-rest]").forEach(b=>b.onclick=()=>startRest(+b.dataset.rest));
  updateDone();
 }
 function updateDone(){let n=active.exercises.reduce((a,e)=>a+e.sets.filter(s=>s.done).length,0);document.getElementById("setsDone").textContent=n}
 function startRest(sec){clearInterval(restInterval);restLeft=sec;let btn=document.querySelector(".rest-btn");if(btn)btn.textContent="⏱ 01:30";restInterval=setInterval(()=>{restLeft--;let m=String(Math.floor(restLeft/60)).padStart(2,"0"),s=String(restLeft%60).padStart(2,"0");let b=document.querySelector(".rest-btn");if(b)b.textContent=`⏱ ${m}:${s}`;if(restLeft<=0){clearInterval(restInterval);toast("Récupération terminée !");if(navigator.vibrate)navigator.vibrate(180)}},1000)}
-document.getElementById("finishWorkout").onclick=()=>{if(!active)return;let completed=active.exercises.some(e=>e.sets.some(s=>s.done));if(!completed){toast("Valide au moins une série");return}data.sessions.push({date:new Date().toISOString(),name:active.name,duration:Math.round((Date.now()-startTime)/60000),exercises:active.exercises});save();active=null;clearInterval(tick);clearInterval(restInterval);toast("Séance enregistrée !");go("progress")};
-document.getElementById("cancelWorkout").onclick=()=>{if(confirm("Abandonner cette séance ?")){active=null;clearInterval(tick);clearInterval(restInterval);go("dashboard")}};
+document.getElementById("finishWorkout").onclick=()=>{
+ if(!active)return;
+ let completed=active.exercises.some(e=>e.sets.some(s=>s.done));
+ if(!completed){toast("Valide au moins une série");return}
+ const session={id:"session_"+Date.now(),date:new Date().toISOString(),name:active.name,duration:Math.round((Date.now()-startTime)/60000),exercises:active.exercises.map(e=>({...e,sets:e.sets.map(s=>({...s}))}))};
+ data.sessions.push(session);
+ if(!save()){data.sessions.pop();return}
+ clearDraft();active=null;startTime=null;clearInterval(tick);clearInterval(restInterval);
+ toast("Séance enregistrée et vérifiée !");go("progress");
+};
+document.getElementById("cancelWorkout").onclick=()=>{if(confirm("Abandonner cette séance et supprimer son brouillon ?")){clearDraft();active=null;startTime=null;clearInterval(tick);clearInterval(restInterval);go("dashboard")}};
 document.getElementById("saveWeight").onclick=()=>{let v=+document.getElementById("bodyWeight").value;if(!v||v<1||v>400){toast("Entre un poids valide");return}data.weights.push({date:new Date().toISOString(),kg:v});data.weights.sort((a,b)=>a.date.localeCompare(b.date));save();document.getElementById("bodyWeight").value="";toast("Poids enregistré")};
 document.getElementById("addWeightBtn").onclick=()=>{go("settings");document.getElementById("bodyWeight").focus()};
 function drawChart(canvas,items){if(!canvas)return;let dpr=window.devicePixelRatio||1,w=canvas.clientWidth||300,h=canvas.height;canvas.width=w*dpr;canvas.height=h*dpr;let c=canvas.getContext("2d");c.scale(dpr,dpr);c.clearRect(0,0,w,h);if(!items.length){c.fillStyle="#9aaba0";c.font="12px sans-serif";c.fillText("Tes mesures apparaîtront ici.",8,30);return}let vals=items.map(x=>+x.kg),min=Math.min(...vals)-1,max=Math.max(...vals)+1;if(max===min)max=min+1;let pad=24;let pts=vals.map((v,i)=>({x:pad+(w-2*pad)*(items.length===1?.5:i/(items.length-1)),y:h-pad-(v-min)/(max-min)*(h-2*pad)}));c.strokeStyle="#2a3a2f";c.lineWidth=1;for(let i=0;i<4;i++){let y=pad+i*(h-2*pad)/3;c.beginPath();c.moveTo(pad,y);c.lineTo(w-pad,y);c.stroke()}c.strokeStyle="#57d18a";c.lineWidth=2.5;c.beginPath();pts.forEach((p,i)=>i?c.lineTo(p.x,p.y):c.moveTo(p.x,p.y));c.stroke();pts.forEach((p,i)=>{c.fillStyle="#57d18a";c.beginPath();c.arc(p.x,p.y,4,0,Math.PI*2);c.fill();if(i===pts.length-1){c.fillStyle="#f2f7f3";c.font="bold 11px sans-serif";c.fillText(vals[i].toFixed(1)+" kg",Math.min(p.x+7,w-55),p.y-9)}})}
