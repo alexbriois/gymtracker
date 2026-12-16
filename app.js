@@ -42,8 +42,7 @@ window.addEventListener("pagehide",saveDraft);
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden")saveDraft()});
 function load(){try{let d=JSON.parse(localStorage.getItem(KEY))||{};return {...d,sessions:d.sessions||[],weights:d.weights||[],waists:d.waists||[],goalWeight:d.goalWeight||null}}catch{return{sessions:[],weights:[],waists:[],goalWeight:null}}}
 function save(){
- try{localStorage.setItem(KEY,JSON.stringify(data));renderDashboard();renderProgress();
-restoreDraft();return true}
+ try{localStorage.setItem(KEY,JSON.stringify(data));renderDashboard();renderProgress();return true}
  catch(e){toast("Enregistrement impossible : espace de stockage indisponible");return false}
 }
 function toast(s){let t=document.getElementById("toast");t.textContent=s;t.classList.add("show");setTimeout(()=>t.classList.remove("show"),2200)}
@@ -134,7 +133,43 @@ document.getElementById("importData").onchange=async e=>{try{let f=e.target.file
 document.getElementById("resetData").onclick=()=>{if(confirm("Effacer définitivement toutes tes données GymTracker sur cet appareil ?")){data={sessions:[],weights:[],waists:[],goalWeight:null};save();toast("Données effacées")}};
 let deferredPrompt;window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferredPrompt=e;document.getElementById("installBtn").hidden=false});
 document.getElementById("installBtn").onclick=async()=>{if(deferredPrompt){deferredPrompt.prompt();deferredPrompt=null}else toast('Sur iPhone : Safari > Partager > Sur l’écran d’accueil')};
-if("serviceWorker"in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
+let gymTrackerRegistration=null,applyUpdateOnControllerChange=false;
+async function checkForAppUpdate(){
+ const btn=document.getElementById("checkUpdateBtn"),status=document.getElementById("updateStatus");
+ if(btn){btn.disabled=true;btn.textContent="Recherche…"}
+ if(status)status.textContent="Recherche de la dernière version…";
+ try{
+  if(!("serviceWorker"in navigator))throw new Error("Les mises à jour automatiques ne sont pas disponibles dans ce navigateur.");
+  gymTrackerRegistration=gymTrackerRegistration||await navigator.serviceWorker.getRegistration("./");
+  if(!gymTrackerRegistration)gymTrackerRegistration=await navigator.serviceWorker.register("./sw.js");
+  await gymTrackerRegistration.update();
+  if(gymTrackerRegistration.waiting){
+   if(confirm("Une nouvelle version de GymTracker est disponible. L’installer maintenant ? Tes séances enregistrées seront conservées.")){
+    applyUpdateOnControllerChange=true;gymTrackerRegistration.waiting.postMessage({type:"SKIP_WAITING"});
+    if(status)status.textContent="Installation de la mise à jour…";
+   }else if(status)status.textContent="Mise à jour reportée. Tes données n’ont pas été modifiées.";
+  }else if(gymTrackerRegistration.installing){
+   if(status)status.textContent="Mise à jour détectée : installation en cours. Réessaie dans quelques instants.";
+   const worker=gymTrackerRegistration.installing;
+   worker.addEventListener("statechange",()=>{
+    if(worker.state==="installed"&&gymTrackerRegistration.waiting&&confirm("La nouvelle version est prête. L’installer maintenant ?")){
+     applyUpdateOnControllerChange=true;gymTrackerRegistration.waiting.postMessage({type:"SKIP_WAITING"});
+    }
+   });
+  }else{
+   if(status)status.textContent="GymTracker est déjà à jour.";
+   toast("GymTracker est déjà à jour");
+  }
+ }catch(e){if(status)status.textContent=e.message||"Impossible de vérifier la mise à jour.";toast("Vérification impossible")}
+ finally{if(btn){btn.disabled=false;btn.textContent="Vérifier les mises à jour"}}
+}
+document.getElementById("checkUpdateBtn").onclick=checkForAppUpdate;
+if("serviceWorker"in navigator){
+ navigator.serviceWorker.addEventListener("controllerchange",()=>{
+  if(applyUpdateOnControllerChange){applyUpdateOnControllerChange=false;window.location.reload()}
+ });
+ window.addEventListener("load",async()=>{try{gymTrackerRegistration=await navigator.serviceWorker.register("./sw.js")}catch(e){}});
+}
 renderDashboard();renderProgress();
 
 // --- Évolution V2 : objectifs, mensurations, charges et photos ---
