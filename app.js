@@ -2,14 +2,14 @@ const PROGRAM=[
  {id:"upperA",day:"LUNDI",name:"Haut du corps A",desc:"Pectoraux · Dos · Épaules · Bras",ex:[["Chest press",3,12],["Tirage vertical",3,12],["Rowing poitrine appuyée",3,12],["Élévations latérales assises",2,15],["Triceps poulie",2,12],["Curl biceps assis",2,12]]},
  {id:"legsA",day:"MARDI",name:"Jambes A",desc:"Quadriceps · Ischios · Fessiers",ex:[["Presse à cuisses",3,12],["Leg curl assis",3,12],["Leg extension",3,12],["Hip thrust machine",2,12],["Mollets assis",2,15]]},
  {id:"upperB",day:"JEUDI",name:"Haut du corps B",desc:"Dos · Pectoraux · Épaules · Bras",ex:[["Développé incliné machine",3,12],["Tirage vertical prise neutre",3,12],["Pec deck inversé",3,15],["Élévations latérales assises",2,15],["Curl biceps assis",2,12],["Triceps corde",2,12]]},
- {id:"legsB",day:"SAMEDI",name:"Jambes B + gainage",desc:"Fessiers · Stabilité · Chaîne postérieure",ex:[["Leg curl assis",3,12],["Glute bridge machine",3,12],["Presse légère",2,15],["Abduction machine",2,15],["Bird dog",2,8],["Dead bug",2,8]]}
-];
-,
+ {id:"legsB",day:"SAMEDI",name:"Jambes B + gainage",desc:"Fessiers · Stabilité · Chaîne postérieure",ex:[["Leg curl assis",3,12],["Glute bridge machine",3,12],["Presse légère",2,15],["Abduction machine",2,15],["Bird dog",2,8],["Dead bug",2,8]]},
  {id:"fullBody",day:"AU CHOIX",name:"Full body débutant",desc:"Tout le corps · reprise progressive",ex:[["Chest press",3,12],["Tirage vertical",3,12],["Presse à cuisses",3,12],["Leg curl assis",2,12],["Élévations latérales assises",2,15],["Dead bug",2,8]]},
  {id:"fullBodyExpress",day:"AU CHOIX",name:"Full body express",desc:"Séance complète · 35 à 40 min",ex:[["Presse à cuisses",3,10],["Développé incliné machine",3,10],["Rowing poitrine appuyée",3,12],["Hip thrust machine",2,12],["Triceps poulie",2,12]]},
  {id:"upperLight",day:"AU CHOIX",name:"Haut du corps léger",desc:"Machines guidées · contrôle du mouvement",ex:[["Chest press",2,15],["Tirage vertical prise neutre",2,15],["Pec deck inversé",2,15],["Curl biceps assis",2,15],["Triceps corde",2,15]]},
  {id:"cardioCore",day:"AU CHOIX",name:"Cardio + gainage",desc:"Endurance douce · stabilité",ex:[["Marche inclinée",1,15],["Bird dog",2,8],["Dead bug",2,8],["Planche inclinée",3,20]]},
- {id:"lowerLight",day:"AU CHOIX",name:"Bas du corps léger",desc:"Jambes et fessiers · sans charge lombaire lourde",ex:[["Presse légère",3,15],["Leg curl assis",3,12],["Leg extension",2,15],["Abduction machine",2,15],["Mollets assis",2,15]]}const KEY="gymtracker_v1";
+ {id:"lowerLight",day:"AU CHOIX",name:"Bas du corps léger",desc:"Jambes et fessiers · sans charge lombaire lourde",ex:[["Presse légère",3,15],["Leg curl assis",3,12],["Leg extension",2,15],["Abduction machine",2,15],["Mollets assis",2,15]]}
+];
+const KEY="gymtracker_v1";
 let data=load(),active=null,startTime=null,tick=null,restInterval=null,restLeft=0;
 function load(){try{let d=JSON.parse(localStorage.getItem(KEY))||{};return {...d,sessions:d.sessions||[],weights:d.weights||[],waists:d.waists||[],goalWeight:d.goalWeight||null}}catch{return{sessions:[],weights:[],waists:[],goalWeight:null}}}
 function save(){localStorage.setItem(KEY,JSON.stringify(data));renderDashboard();renderProgress()}
