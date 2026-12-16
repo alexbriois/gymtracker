@@ -68,7 +68,12 @@ function drawChart(canvas,items){if(!canvas)return;let dpr=window.devicePixelRat
 function renderProgress(){
  drawChart(document.getElementById("progressChart"),data.weights);drawChart(document.getElementById("waistChart"),data.waists,"cm");renderWaists();renderExerciseProgress();renderPhotos();
  document.getElementById("weightHistory").innerHTML=data.weights.slice().reverse().map(w=>`<div class="history-item"><div>${new Date(w.date).toLocaleDateString("fr-FR",{day:"2-digit",month:"short",year:"numeric"})}</div><strong>${(+w.kg).toFixed(1)} kg</strong></div>`).join("")||'<p class="hint">Aucune mesure enregistrée.</p>';
- document.getElementById("sessionHistory").innerHTML=data.sessions.slice().reverse().map(s=>`<div class="history-item"><div><b>${s.name}</b><small>${new Date(s.date).toLocaleDateString("fr-FR")} · ${s.duration} min · ${s.exercises.reduce((a,e)=>a+e.sets.filter(x=>x.done).length,0)} séries validées</small></div><strong>✓</strong></div>`).join("")||'<p class="hint">Tes séances terminées apparaîtront ici.</p>';
+ document.getElementById("sessionHistory").innerHTML=data.sessions.slice().reverse().map((s,idx)=>{
+ const done=s.exercises.flatMap(e=>e.sets.filter(x=>x.done).map(x=>({...x,exercise:e.name})));
+ const volume=done.reduce((a,x)=>a+(Number(x.kg)||0)*(Number(x.reps)||0),0);
+ const max=done.reduce((a,x)=>Math.max(a,Number(x.kg)||0),0);
+ return '<details class="session-detail"><summary><div><b>'+s.name+'</b><small>'+new Date(s.date).toLocaleDateString("fr-FR")+' · '+(s.duration||0)+' min · '+done.length+' séries</small></div><strong>'+Math.round(volume).toLocaleString("fr-FR")+' kg</strong></summary><div class="session-metrics"><span><small>Volume total</small><b>'+Math.round(volume).toLocaleString("fr-FR")+' kg</b></span><span><small>Charge max</small><b>'+max+' kg</b></span><span><small>Exercices</small><b>'+s.exercises.length+'</b></span><span><small>Séries validées</small><b>'+done.length+'</b></span></div>'+s.exercises.map(e=>{const sets=e.sets.filter(x=>x.done);return '<div class="session-exercise"><b>'+e.name+'</b><small>'+(sets.length?sets.map(x=>(x.kg||0)+' kg × '+(x.reps||0)+' reps').join(' · '):'Aucune série validée')+'</small></div>'}).join("")+'</details>';
+}).join("")||'<p class="hint">Tes séances terminées apparaîtront ici.</p>';
  let best={};data.sessions.forEach(s=>s.exercises.forEach(e=>e.sets.filter(x=>x.done).forEach(x=>{let k=+x.kg||0;if(k>(best[e.name]||0))best[e.name]=k})));
  document.getElementById("records").innerHTML=Object.entries(best).map(([n,k])=>`<div class="history-item"><div>${n}</div><strong>${k} kg</strong></div>`).join("")||'<p class="hint">Valide des séries avec une charge pour créer tes records.</p>';
 }
