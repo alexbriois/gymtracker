@@ -26,6 +26,7 @@ function restoreDraft(){
   const draft=JSON.parse(raw);
   if(!draft||!draft.active||!Array.isArray(draft.active.exercises))return false;
   active=draft.active;startTime=Number(draft.startTime)||Date.now();
+  const builder=document.getElementById("freeBuilder");if(builder){builder.hidden=!active.free;if(active.free)populateFreeChoices()}
   document.getElementById("workoutTitle").textContent=active.name||"Séance en cours";
   document.getElementById("workoutSubtitle").textContent="Séance récupérée automatiquement · tes séries sont sauvegardées";
   renderWorkout();go("workout");startTimer();
