@@ -5,7 +5,7 @@
 <meta name="theme-color" content="#101713"><meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="GymTracker">
-<link rel="manifest" href="manifest.json"><link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="manifest" href="manifest.json"><link rel="icon" href="icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="apple-touch-icon.png">
 <title>GymTracker</title><link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -51,11 +51,11 @@
  <div class="panel"><b>Mise à jour de GymTracker</b><p class="hint">Recherche et installe la dernière version sans supprimer l’icône de ton écran d’accueil. Tes données locales ne sont pas effacées.</p><button class="secondary" id="checkUpdateBtn">Vérifier les mises à jour</button><p class="hint" id="updateStatus" aria-live="polite">Appuie pour rechercher une nouvelle version.</p></div>
  <div class="panel"><b>Sauvegarde cloud</b><p class="hint">La synchronisation cloud sécurisée nécessite un compte et un service dédié. Elle sera activée après configuration ; tes données restent pour le moment sur cet appareil. Continue à utiliser l’export JSON en sauvegarde.</p></div>
  <div class="panel">
-  <b>Sauvegarde des données</b><p class="hint">Exporte régulièrement tes données pour ne pas les perdre si tu changes de téléphone ou de navigateur.</p>
+  <b>Sauvegarde des données</b><p class="hint">Exporte régulièrement tes données pour ne pas les perdre si tu changes de téléphone ou de navigateur. Les photos de progression sont incluses dans l’export.</p>
   <div class="button-row"><button class="secondary" id="exportData">Exporter mes données</button><label class="secondary file-label">Importer<input id="importData" type="file" accept="application/json"></label></div>
  </div>
- <div class="panel danger-panel"><b>Réinitialiser l’application</b><p class="hint">Supprime les séances et mesures enregistrées sur cet appareil.</p><button class="danger" id="resetData">Tout effacer</button></div>
- <p class="footer-note">GymTracker · Version 1.0 · Application personnelle</p>
+ <div class="panel danger-panel"><b>Réinitialiser l’application</b><p class="hint">Supprime les séances, mesures et photos enregistrées sur cet appareil.</p><button class="danger" id="resetData">Tout effacer</button></div>
+ <p class="footer-note">GymTracker · Version 1.1 · Application personnelle</p>
 </section>
 </main>
 <nav class="tabbar">
