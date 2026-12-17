@@ -1,4 +1,4 @@
-const CACHE="gymtracker-v29";
+const CACHE="gymtracker-v30";
 const IMG_CACHE="gymtracker-img-v1";
 const FILES=["./","./index.html","./style.css","./app.js","./manifest.json","./icon.svg"];
 self.addEventListener("install",event=>event.waitUntil((async()=>{const cache=await caches.open(CACHE);await cache.addAll(FILES.map(f=>new Request(f,{cache:"reload"})))})()));
