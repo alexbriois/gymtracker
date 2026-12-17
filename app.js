@@ -150,16 +150,16 @@ function drawChart(canvas,items,key="kg",unit="kg"){
  const dpr=window.devicePixelRatio||1,w=canvas.clientWidth||300,h=canvas.height;
  canvas.width=w*dpr;canvas.height=h*dpr;
  const c=canvas.getContext("2d");c.scale(dpr,dpr);c.clearRect(0,0,w,h);
- if(!valid.length){c.fillStyle="#9aaba0";c.font="12px sans-serif";c.fillText("Ajoute plusieurs mesures pour voir l'évolution.",8,30);return}
+ if(!valid.length){c.fillStyle="#806a72";c.font="12px sans-serif";c.fillText("Ajoute plusieurs mesures pour voir l'évolution.",8,30);return}
  const vals=valid.map(x=>Number(x[key]));
  let min=Math.min(...vals),max=Math.max(...vals);const spread=max-min||Math.max(Math.abs(max)*.08,1);min-=spread*.18;max+=spread*.18;
  const pad=25,plotH=h-2*pad,plotW=w-2*pad;
  const pts=vals.map((v,i)=>({x:pad+plotW*(valid.length===1?.5:i/(valid.length-1)),y:h-pad-(v-min)/(max-min)*plotH}));
- c.strokeStyle="#2a3a2f";c.lineWidth=1;
+ c.strokeStyle="#e4cdd0";c.lineWidth=1;
  for(let i=0;i<4;i++){const y=pad+i*plotH/3;c.beginPath();c.moveTo(pad,y);c.lineTo(w-pad,y);c.stroke()}
- c.strokeStyle="#57d18a";c.lineWidth=2.5;c.beginPath();pts.forEach((p,i)=>i?c.lineTo(p.x,p.y):c.moveTo(p.x,p.y));c.stroke();
- pts.forEach((p,i)=>{c.fillStyle="#57d18a";c.beginPath();c.arc(p.x,p.y,4,0,Math.PI*2);c.fill();if(i===pts.length-1){c.fillStyle="#f2f7f3";c.font="bold 11px sans-serif";const label=vals[i].toFixed(1)+" "+unit;c.fillText(label,Math.max(4,Math.min(p.x+7,w-c.measureText(label).width-4)),p.y-9)}});
- c.fillStyle="#9aaba0";c.font="9px sans-serif";
+ c.strokeStyle="#b34a68";c.lineWidth=2.5;c.beginPath();pts.forEach((p,i)=>i?c.lineTo(p.x,p.y):c.moveTo(p.x,p.y));c.stroke();
+ pts.forEach((p,i)=>{c.fillStyle="#b34a68";c.beginPath();c.arc(p.x,p.y,4,0,Math.PI*2);c.fill();if(i===pts.length-1){c.fillStyle="#2b1420";c.font="bold 11px sans-serif";const label=vals[i].toFixed(1)+" "+unit;c.fillText(label,Math.max(4,Math.min(p.x+7,w-c.measureText(label).width-4)),p.y-9)}});
+ c.fillStyle="#806a72";c.font="9px sans-serif";
  const first=new Date(valid[0].date).toLocaleDateString("fr-FR",{day:"2-digit",month:"2-digit"}),last=new Date(valid.at(-1).date).toLocaleDateString("fr-FR",{day:"2-digit",month:"2-digit"});
  c.fillText(first,pad,h-5);if(valid.length>1)c.fillText(last,Math.max(pad,w-pad-c.measureText(last).width),h-5);
 }
@@ -265,7 +265,7 @@ document.getElementById("saveGoal").onclick=()=>{let v=Number(document.getElemen
 document.getElementById("saveWaist").onclick=()=>{let v=Number(document.getElementById("waistInput").value);if(!v||v<30||v>250){toast("Entre une mesure valide");return}data.waists.push({date:new Date().toISOString(),kg:v});data.waists.sort((a,b)=>a.date.localeCompare(b.date));save();document.getElementById("waistInput").value="";toast("Tour de taille enregistré")};
 document.getElementById("addWaistBtn").onclick=()=>{go("settings");document.getElementById("waistInput").focus()};
 function renderWaists(){const el=document.getElementById("waistHistory");if(!el)return;el.innerHTML=data.waists.slice().reverse().map(x=>'<div class="history-item"><div>'+new Date(x.date).toLocaleDateString("fr-FR")+'</div><strong>'+Number(x.kg).toFixed(1)+' cm</strong></div>').join("")||'<p class="hint">Aucune mesure enregistrée.</p>'}
-function drawChart(canvas,items,unit="kg"){if(!canvas)return;let dpr=window.devicePixelRatio||1,w=canvas.clientWidth||300,h=canvas.height;canvas.width=w*dpr;canvas.height=h*dpr;let c=canvas.getContext("2d");c.scale(dpr,dpr);c.clearRect(0,0,w,h);if(!items.length){c.fillStyle="#9aaba0";c.font="12px sans-serif";c.fillText("Tes mesures apparaîtront ici.",8,30);return}let vals=items.map(x=>+x.kg),min=Math.min(...vals)-1,max=Math.max(...vals)+1;if(max===min)max=min+1;let pad=24,pts=vals.map((v,i)=>({x:pad+(w-2*pad)*(items.length===1?.5:i/(items.length-1)),y:h-pad-(v-min)/(max-min)*(h-2*pad)}));c.strokeStyle="#2a3a2f";c.lineWidth=1;for(let i=0;i<4;i++){let y=pad+i*(h-2*pad)/3;c.beginPath();c.moveTo(pad,y);c.lineTo(w-pad,y);c.stroke()}c.strokeStyle="#57d18a";c.lineWidth=2.5;c.beginPath();pts.forEach((p,i)=>i?c.lineTo(p.x,p.y):c.moveTo(p.x,p.y));c.stroke();pts.forEach((p,i)=>{c.fillStyle="#57d18a";c.beginPath();c.arc(p.x,p.y,4,0,Math.PI*2);c.fill();if(i===pts.length-1){c.fillStyle="#f2f7f3";c.font="bold 11px sans-serif";c.fillText(vals[i].toFixed(1)+" "+unit,Math.min(p.x+7,w-65),p.y-9)}})}
+function drawChart(canvas,items,unit="kg"){if(!canvas)return;let dpr=window.devicePixelRatio||1,w=canvas.clientWidth||300,h=canvas.height;canvas.width=w*dpr;canvas.height=h*dpr;let c=canvas.getContext("2d");c.scale(dpr,dpr);c.clearRect(0,0,w,h);if(!items.length){c.fillStyle="#806a72";c.font="12px sans-serif";c.fillText("Tes mesures apparaîtront ici.",8,30);return}let vals=items.map(x=>+x.kg),min=Math.min(...vals)-1,max=Math.max(...vals)+1;if(max===min)max=min+1;let pad=24,pts=vals.map((v,i)=>({x:pad+(w-2*pad)*(items.length===1?.5:i/(items.length-1)),y:h-pad-(v-min)/(max-min)*(h-2*pad)}));c.strokeStyle="#e4cdd0";c.lineWidth=1;for(let i=0;i<4;i++){let y=pad+i*(h-2*pad)/3;c.beginPath();c.moveTo(pad,y);c.lineTo(w-pad,y);c.stroke()}c.strokeStyle="#b34a68";c.lineWidth=2.5;c.beginPath();pts.forEach((p,i)=>i?c.lineTo(p.x,p.y):c.moveTo(p.x,p.y));c.stroke();pts.forEach((p,i)=>{c.fillStyle="#b34a68";c.beginPath();c.arc(p.x,p.y,4,0,Math.PI*2);c.fill();if(i===pts.length-1){c.fillStyle="#2b1420";c.font="bold 11px sans-serif";c.fillText(vals[i].toFixed(1)+" "+unit,Math.min(p.x+7,w-65),p.y-9)}})}
 function allExerciseNames(){return [...new Set(data.sessions.flatMap(s=>s.exercises.map(e=>e.name)))].sort()}
 function renderExerciseProgress(){const sel=document.getElementById("exerciseSelect");if(!sel)return;const chosen=sel.value,names=allExerciseNames();sel.innerHTML='<option value="">Choisir un exercice</option>'+names.map(n=>'<option>'+n+'</option>').join("");if(names.includes(chosen))sel.value=chosen;drawExercise(chosen||sel.value)}
 function drawExercise(name){
