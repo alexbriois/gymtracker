@@ -136,7 +136,13 @@ document.getElementById("finishWorkout").onclick=()=>{
  toast("Séance enregistrée et vérifiée !");go("progress");
 };
 document.getElementById("cancelWorkout").onclick=()=>{if(confirm("Abandonner cette séance et supprimer son brouillon ?")){clearDraft();active=null;startTime=null;clearInterval(tick);clearInterval(restInterval);go("dashboard")}};
-document.getElementById("saveWeight").onclick=()=>{let v=+document.getElementById("bodyWeight").value;if(!v||v<1||v>400){toast("Entre un poids valide");return}data.weights.push({date:new Date().toISOString(),kg:v});data.weights.sort((a,b)=>a.date.localeCompare(b.date));save();document.getElementById("bodyWeight").value="";toast("Poids enregistré")};
+document.getElementById("saveWeight").onclick=()=>{
+ const v=Number(document.getElementById("bodyWeight").value);if(!v||v<1||v>400){toast("Entre un poids valide");return}
+ const fields={bodyFat:[1,70],muscleMass:[1,200],bodyWater:[1,100],boneMass:[0.1,20],visceralFat:[1,60],leanMass:[1,250]},record={date:new Date().toISOString(),kg:v};
+ for(const [id,range] of Object.entries(fields)){const raw=document.getElementById(id).value.trim();if(raw==="")continue;const n=Number(raw);if(!Number.isFinite(n)||n<range[0]||n>range[1]){toast("Valeur incorrecte pour "+id);return}record[id]=n}
+ data.weights.push(record);data.weights.sort((a,b)=>a.date.localeCompare(b.date));if(!save())return;
+ ["bodyWeight",...Object.keys(fields)].forEach(id=>document.getElementById(id).value="");renderProgress();renderDashboard();toast("Pesée et composition corporelle enregistrées")
+};
 document.getElementById("addWeightBtn").onclick=()=>{go("settings");document.getElementById("bodyWeight").focus()};
 function drawChart(canvas,items){if(!canvas)return;let dpr=window.devicePixelRatio||1,w=canvas.clientWidth||300,h=canvas.height;canvas.width=w*dpr;canvas.height=h*dpr;let c=canvas.getContext("2d");c.scale(dpr,dpr);c.clearRect(0,0,w,h);if(!items.length){c.fillStyle="#9aaba0";c.font="12px sans-serif";c.fillText("Tes mesures apparaîtront ici.",8,30);return}let vals=items.map(x=>+x.kg),min=Math.min(...vals)-1,max=Math.max(...vals)+1;if(max===min)max=min+1;let pad=24;let pts=vals.map((v,i)=>({x:pad+(w-2*pad)*(items.length===1?.5:i/(items.length-1)),y:h-pad-(v-min)/(max-min)*(h-2*pad)}));c.strokeStyle="#2a3a2f";c.lineWidth=1;for(let i=0;i<4;i++){let y=pad+i*(h-2*pad)/3;c.beginPath();c.moveTo(pad,y);c.lineTo(w-pad,y);c.stroke()}c.strokeStyle="#57d18a";c.lineWidth=2.5;c.beginPath();pts.forEach((p,i)=>i?c.lineTo(p.x,p.y):c.moveTo(p.x,p.y));c.stroke();pts.forEach((p,i)=>{c.fillStyle="#57d18a";c.beginPath();c.arc(p.x,p.y,4,0,Math.PI*2);c.fill();if(i===pts.length-1){c.fillStyle="#f2f7f3";c.font="bold 11px sans-serif";c.fillText(vals[i].toFixed(1)+" kg",Math.min(p.x+7,w-55),p.y-9)}})}
 function editSavedSession(index){
@@ -157,7 +163,10 @@ function editSavedSession(index){
 document.getElementById("sessionHistory").addEventListener("click",e=>{const b=e.target.closest("[data-edit-session]");if(b){e.preventDefault();editSavedSession(Number(b.dataset.editSession))}});
 function renderProgress(){
  drawChart(document.getElementById("progressChart"),data.weights);drawChart(document.getElementById("waistChart"),data.waists,"cm");renderWaists();renderExerciseProgress();renderPhotos();
- document.getElementById("weightHistory").innerHTML=data.weights.slice().reverse().map(w=>`<div class="history-item"><div>${new Date(w.date).toLocaleDateString("fr-FR",{day:"2-digit",month:"short",year:"numeric"})}</div><strong>${(+w.kg).toFixed(1)} kg</strong></div>`).join("")||'<p class="hint">Aucune mesure enregistrée.</p>';
+ document.getElementById("weightHistory").innerHTML=data.weights.slice().reverse().map(w=>{
+ const details=[w.bodyFat!=null?"Graisse "+w.bodyFat+" %":"",w.muscleMass!=null?"Muscles "+w.muscleMass+" kg":"",w.bodyWater!=null?"Eau "+w.bodyWater+" %":"",w.boneMass!=null?"Os "+w.boneMass+" kg":"",w.visceralFat!=null?"Viscérale "+w.visceralFat:"",w.leanMass!=null?"Masse maigre "+w.leanMass+" kg":""].filter(Boolean);
+ return '<div class="history-item"><div>'+new Date(w.date).toLocaleDateString("fr-FR",{day:"2-digit",month:"short",year:"numeric"})+'<small>'+ (details.join(" · ")||"Composition non renseignée")+'</small></div><strong>'+(+w.kg).toFixed(1)+' kg</strong></div>';
+}).join("")||'<p class="hint">Aucune mesure enregistrée.</p>';
  document.getElementById("sessionHistory").innerHTML=data.sessions.slice().reverse().map((s,idx)=>{
  const done=s.exercises.flatMap(e=>e.sets.filter(x=>x.done).map(x=>({...x,exercise:e.name})));
  const volume=done.reduce((a,x)=>a+(Number(x.kg)||0)*(Number(x.reps)||0),0);
