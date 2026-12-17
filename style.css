@@ -50,59 +50,60 @@
 @media(max-width:380px){#progress #compositionMetric{width:auto;max-width:100%;flex:0 1 auto}}
 
 
-/* GymTracker — thème rose poudré & bordeaux inspiré de la référence */
+/* GymTracker — thème bordeaux premium, assorti à l’iPhone */
 :root{
- --bg:#e8cbcd;--panel:#f4e7e5;--panel2:#ead4d5;--line:#dfc2c6;
- --green:#b34a68;--green2:#812b49;--text:#2b1420;--muted:#806a72;
- --orange:#b87943;--red:#b64058;
+ --bg:#100d10;--panel:#1d181d;--panel2:#292128;--line:#40323b;
+ --green:#b34a68;--green2:#74263f;--text:#f4eef0;--muted:#b3a5ab;
+ --orange:#c69a68;--red:#d45a68;
 }
-body{background:radial-gradient(ellipse at 12% 0%,#f6e5e4 0%,transparent 42%),linear-gradient(145deg,#e8cbcd,#dcb8be);color:var(--text)}
-.top{background:linear-gradient(110deg,#8c304e,#63233d);border-bottom:1px solid #a65b70}
-.brand b{color:#fff}.brand small{color:#f0cbd2}
-.logo{background:linear-gradient(145deg,#c66b83,#812b49);box-shadow:0 5px 16px #4c172b35}
-.icon-btn{background:#ffffff20;border-color:#ffffff35;color:#fff}
-.hero{background:linear-gradient(120deg,#a43c5d 0%,#762642 58%,#351522 100%);border:1px solid #c4778d;box-shadow:0 14px 32px #70243b25;color:#fff}
-.hero h1 em,.eyebrow{color:#f2bdca}
-.hero .muted{color:#f2dce0}
+body{background:radial-gradient(ellipse at 50% -15%,#3b1b2a 0%,transparent 48%),linear-gradient(145deg,#100d10,#171116 65%,#21151c);color:var(--text)}
+.top{background:linear-gradient(110deg,#3b1728,#24131c);border-bottom:1px solid #593044}
+.brand b{color:#fff}.brand small{color:#c9aeb9}
+.logo{background:linear-gradient(145deg,#a64261,#5f2038);box-shadow:0 5px 16px #0008}
+.icon-btn{background:#ffffff12;border-color:#ffffff30;color:#f1dfe6}
+.hero{background:linear-gradient(120deg,#68253f 0%,#421b2d 58%,#21131b 100%);border:1px solid #80435a;box-shadow:0 14px 32px #0006;color:#fff}
+.hero h1 em,.eyebrow{color:#e5a9bb}
+.hero .muted{color:#e0cbd3}
 .hero-mark{color:#ffffff12}
 .muted,.hint{color:var(--muted)}
-.stat,.panel,.program-card{background:linear-gradient(145deg,#f8eeec,#efddde);border:1px solid #fff9;border-radius:20px;box-shadow:0 8px 24px #71374a12,inset 0 1px #fff}
-.stat span,.stat small,.session-meta small{color:#8b737b}
-.stat strong,.section-head h2,.page-title h1,.chart-head,.program-card b,.exercise h3{color:#2b1420}
-.pill{border-color:#d8aab5;color:#963752;background:#f7e8e9}
+.stat,.panel,.program-card{background:linear-gradient(145deg,#262027,#1b171c);border:1px solid #493641;border-radius:20px;box-shadow:0 8px 24px #0004,inset 0 1px #ffffff08}
+.stat span,.stat small,.session-meta small{color:#b3a5ab}
+.stat strong,.section-head h2,.page-title h1,.chart-head,.program-card b,.exercise h3{color:#f4eef0}
+.pill{border-color:#754056;color:#e3a8ba;background:#311c28}
 .program-card{color:var(--text)}
-.program-card .day,.program-card .arrow,.text-btn{color:#a23859}
-.primary{background:linear-gradient(135deg,#bd5875,#922f50);color:#fff;box-shadow:0 5px 13px #8a2c4930}
-.secondary{background:#f4e5e5;border:1px solid #dfc2c6;color:#633047}
-.danger{background:#f3d9dc;color:#9c2e48}
-.dark-select,.inline-form input,.body-comp-grid input,.set-row input,.edit-sheet input[type=text],.edit-sheet input[type=number]{background:#fff8f6;border:1px solid #dfc2c6;color:#2b1420}
-.dark-select{color:#55263a}
-.set-row input{background:#fff8f6}
-.check{background:#f4e4e5;border-color:#dfc2c6;color:#9f3857}
-.check.done{background:#a83e60;color:#fff}
-.rest-row{border-color:#e2c9cc}.rest-btn{background:#f0dadd;color:#8e3150}
-.goal-track{background:#e2c6cb}
-.goal-track span{background:linear-gradient(90deg,#812b49,#d77891)}
-.history-item{border-color:#e3cdd0}
-.history-item strong,.composition-summary strong{color:#a23859}
-.photo-grid figure{background:#f5e7e6}
-.exercise-visual{background:radial-gradient(circle at 75% 20%,#d98ca0 0,#a94c6b 38%,#5b263b 82%);border-color:#d18a9e}
-.visual-caption b{color:#ffe0e7}.visual-caption small{color:#fff0f2}
-.free-session-card{border-color:#bd5875!important;background:linear-gradient(135deg,#f6e6e7,#e9cbd0)!important}
-.session-detail{background:#f7ebea;border-color:#dfc2c6}
-.session-detail summary strong{color:#a23859}
-.session-metrics span{background:#f0dddd}
-.exercise-insight-grid>div{background:#f3e3e3;border-color:#dfc2c6}
-.exercise-insight-grid small,.exercise-insight-grid span{color:#806a72}
-.exercise-insight-grid b{color:#2b1420}
-.edit-overlay{background:#32152299}
-.edit-sheet{background:#f5e8e7;border-color:#dfc2c6;color:#2b1420}
-.es-ex{border-color:#dfc2c6}
-.tabbar{background:#5b2038f5;border-top:1px solid #a65b70;box-shadow:0 -8px 24px #4a1b3025}
-.tab{color:#e8cbd2}.tab.active{color:#fff}
-.toast{background:#7e2a49;color:#fff}
-.danger-panel{border-color:#d9aab3}
-.footer-note{color:#806a72}
+.program-card .day,.program-card .arrow,.text-btn{color:#d17a96}
+.primary{background:linear-gradient(135deg,#b34a68,#792740);color:#fff;box-shadow:0 5px 13px #0005}
+.secondary{background:#2b2229;border:1px solid #51404a;color:#f4eef0}
+.danger{background:#49232c;color:#ffc1c8}
+.dark-select,.inline-form input,.body-comp-grid input,.set-row input,.edit-sheet input[type=text],.edit-sheet input[type=number]{background:#171217;border:1px solid #493641;color:#f4eef0}
+.dark-select{color:#f4eef0}
+.set-row input{background:#171217}
+.check{background:#2b2229;border-color:#51404a;color:#e0a0b4}
+.check.done{background:#792740;color:#fff}
+.rest-row{border-color:#40323b}.rest-btn{background:#392331;color:#e3a8ba}
+.goal-track{background:#382630}
+.goal-track span{background:linear-gradient(90deg,#74263f,#c65a79)}
+.history-item{border-color:#40323b}
+.history-item strong,.composition-summary strong{color:#e08aa5}
+.photo-grid figure{background:#211a20}
+.exercise-visual{background:radial-gradient(circle at 75% 20%,#713149 0,#3d1d2c 42%,#171217 84%);border-color:#754056}
+.visual-caption b{color:#efb6c7}.visual-caption small{color:#eadde2}
+.free-session-card{border-color:#9b3b59!important;background:linear-gradient(135deg,#39202d,#21171e)!important}
+.session-detail{background:#211a20;border-color:#493641}
+.session-detail summary strong{color:#e08aa5}
+.session-metrics span{background:#171217}
+.exercise-insight-grid>div{background:#261e25;border-color:#493641}
+.exercise-insight-grid small,.exercise-insight-grid span{color:#b3a5ab}
+.exercise-insight-grid b{color:#f4eef0}
+.edit-overlay{background:#080609d9}
+.edit-sheet{background:#1d181d;border-color:#493641;color:#f4eef0}
+.es-ex{border-color:#493641}
+.tabbar{background:#1c1219f5;border-top:1px solid #593044;box-shadow:0 -8px 24px #0007}
+.tab{color:#b3a5ab}.tab.active{color:#f0b1c3}
+.toast{background:#8c304e;color:#fff}
+.danger-panel{border-color:#754056}
+.footer-note{color:#9e8d95}
+#progress .history-toggle{border-color:#754056;background:#30202a;color:#e6aabd}
 @media(min-width:600px){main{padding-top:28px}}
 
 /* Historique des pesées : aperçu court, développement à la demande */
