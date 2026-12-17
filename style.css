@@ -133,3 +133,9 @@ body{background:radial-gradient(ellipse at 50% -15%,#3b1b2a 0%,transparent 48%),
 .tab.active .tab-icon{background:linear-gradient(145deg,#8e3452,#542238);color:#fff;box-shadow:0 3px 12px #0005,inset 0 1px #ffffff22}
 .tab.active .tab-label{color:#fff}
 .tab:active .tab-icon{transform:scale(.94)}
+
+/* Fix taille des libellés de navigation : l'ancien .tab span les agrandissait */
+.tab .tab-label{font-size:10px!important;line-height:1.15;font-weight:650;letter-spacing:0}
+.tab .tab-icon{width:34px;height:29px;display:grid;place-items:center}
+.tab .tab-icon svg{display:block;width:21px;height:21px;max-width:21px;max-height:21px}
+.tabbar{padding-top:7px;padding-bottom:calc(7px + env(safe-area-inset-bottom))}
