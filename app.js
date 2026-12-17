@@ -190,12 +190,23 @@ function editSavedSession(index){
  data.sessions[index]=draft;if(!save()){data.sessions[index]=original;return}toast("Séance modifiée et enregistrée");
 }
 document.getElementById("sessionHistory").addEventListener("click",e=>{const b=e.target.closest("[data-edit-session]");if(b){e.preventDefault();editSavedSession(Number(b.dataset.editSession))}});
+let showAllWeightHistory=false;
+function renderWeightHistory(){
+ const el=document.getElementById("weightHistory");if(!el)return;
+ const items=data.weights.slice().reverse();
+ const visible=showAllWeightHistory?items:items.slice(0,3);
+ el.innerHTML=visible.map(w=>{
+  const details=[w.bodyFat!=null?"Graisse "+w.bodyFat+" %":"",w.muscleMass!=null?"Muscles "+w.muscleMass+" kg":"",w.bodyWater!=null?"Eau "+w.bodyWater+" %":"",w.boneMass!=null?"Os "+w.boneMass+" kg":"",w.visceralFat!=null?"Viscérale "+w.visceralFat:"",w.leanMass!=null?"Masse maigre "+w.leanMass+" kg":""].filter(Boolean);
+  return '<div class="history-item"><div>'+new Date(w.date).toLocaleDateString("fr-FR",{day:"2-digit",month:"short",year:"numeric"})+'<small>'+(details.join(" · ")||"Composition non renseignée")+'</small></div><strong>'+(+w.kg).toFixed(1)+' kg</strong></div>';
+ }).join("")||'<p class="hint">Aucune mesure enregistrée.</p>';
+ if(items.length>3)el.insertAdjacentHTML("beforeend",'<button type="button" class="history-toggle" id="weightHistoryToggle">'+(showAllWeightHistory?'Réduire l’historique':'Voir tout l’historique ('+items.length+')')+'</button>');
+ const toggle=document.getElementById("weightHistoryToggle");
+ if(toggle)toggle.onclick=()=>{showAllWeightHistory=!showAllWeightHistory;renderWeightHistory()};
+}
+document.getElementById("weightHistory")?.addEventListener("click",e=>{if(e.target.closest("#weightHistoryToggle")){showAllWeightHistory=!showAllWeightHistory;renderWeightHistory()}});
 function renderProgress(){
  drawChart(document.getElementById("progressChart"),data.weights);drawChart(document.getElementById("waistChart"),data.waists,"cm","cm");drawCompositionChart();renderWaists();renderExerciseProgress();renderPhotos();
- document.getElementById("weightHistory").innerHTML=data.weights.slice().reverse().map(w=>{
- const details=[w.bodyFat!=null?"Graisse "+w.bodyFat+" %":"",w.muscleMass!=null?"Muscles "+w.muscleMass+" kg":"",w.bodyWater!=null?"Eau "+w.bodyWater+" %":"",w.boneMass!=null?"Os "+w.boneMass+" kg":"",w.visceralFat!=null?"Viscérale "+w.visceralFat:"",w.leanMass!=null?"Masse maigre "+w.leanMass+" kg":""].filter(Boolean);
- return '<div class="history-item"><div>'+new Date(w.date).toLocaleDateString("fr-FR",{day:"2-digit",month:"short",year:"numeric"})+'<small>'+ (details.join(" · ")||"Composition non renseignée")+'</small></div><strong>'+(+w.kg).toFixed(1)+' kg</strong></div>';
-}).join("")||'<p class="hint">Aucune mesure enregistrée.</p>';
+ renderWeightHistory();
  document.getElementById("sessionHistory").innerHTML=data.sessions.slice().reverse().map((s,idx)=>{
  const done=s.exercises.flatMap(e=>e.sets.filter(x=>x.done).map(x=>({...x,exercise:e.name})));
  const volume=done.reduce((a,x)=>a+(Number(x.kg)||0)*(Number(x.reps)||0),0);
