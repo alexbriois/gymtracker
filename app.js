@@ -203,7 +203,6 @@ function renderWeightHistory(){
  const toggle=document.getElementById("weightHistoryToggle");
  if(toggle)toggle.onclick=()=>{showAllWeightHistory=!showAllWeightHistory;renderWeightHistory()};
 }
-document.getElementById("weightHistory")?.addEventListener("click",e=>{if(e.target.closest("#weightHistoryToggle")){showAllWeightHistory=!showAllWeightHistory;renderWeightHistory()}});
 function renderProgress(){
  drawChart(document.getElementById("progressChart"),data.weights);drawChart(document.getElementById("waistChart"),data.waists,"cm","cm");drawCompositionChart();renderWaists();renderExerciseProgress();renderPhotos();
  renderWeightHistory();
