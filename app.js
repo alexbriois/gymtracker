@@ -61,6 +61,8 @@ function renderDashboard(){
  let delta=document.getElementById("weightDelta");if(data.weights.length>1){let d=data.weights.at(-1).kg-data.weights[0].kg;delta.textContent=(d>0?"+":"")+d.toFixed(1)+" kg depuis le début"}else delta.textContent="Ajoute tes mesures";
 }
 function startWorkout(id){
+ if(active&&!confirm("Une séance est déjà en cours. L’abandonner et démarrer une nouvelle séance ?"))return;
+ if(active){clearDraft();clearInterval(tick);clearInterval(restInterval);active=null;startTime=null}
  let p=PROGRAM.find(x=>x.id===id);
  if(id==="free"){active={id:"free",name:"Entraînement libre",free:true,exercises:[]};}
  else{if(!p)return;active={id:p.id,name:p.name,exercises:p.ex.map(e=>({type:"strength",name:e[0],targetSets:e[1],targetReps:e[2],sets:Array.from({length:e[1]},()=>({kg:"",reps:String(e[2]),done:false}))}))};}
@@ -96,7 +98,7 @@ function renderWorkout(){
  }).join("")||'<div class="panel"><p class="hint">Ta séance est vide. Ajoute un exercice de musculation ou une activité cardio ci-dessus.</p></div>';
  document.querySelectorAll("[data-k]").forEach(inp=>{const update=()=>{let s=active.exercises[+inp.dataset.e].sets[+inp.dataset.s];s[inp.dataset.k]=inp.value;saveDraft()};inp.addEventListener("input",update);inp.addEventListener("change",update)});
  document.querySelectorAll("[data-check-e]").forEach(b=>b.onclick=()=>{let s=active.exercises[+b.dataset.checkE].sets[+b.dataset.checkS];s.done=!s.done;saveDraft();renderWorkout()});
- document.querySelectorAll("[data-add-set]").forEach(b=>b.onclick=()=>{const e=active.exercises[+b.dataset.addSet];e.sets.push({kg:"",reps:String(e.targetReps||12),done:false});e.targetSets=e.sets.length;saveDraft();renderWorkout()});document.querySelectorAll("[data-remove-set]").forEach(b=>b.onclick=()=>{const e=active.exercises[+b.dataset.removeSet];if(e.sets.length>1){e.sets.pop();e.targetSets=e.sets.length;saveDraft();renderWorkout()}});document.querySelectorAll("[data-rest]").forEach(b=>b.onclick=()=>startRest(+b.dataset.rest));updateDone();
+ document.querySelectorAll("[data-add-set]").forEach(b=>b.onclick=()=>{const e=active.exercises[+b.dataset.addSet];e.sets.push({kg:"",reps:String(e.targetReps||12),done:false});e.targetSets=e.sets.length;saveDraft();renderWorkout()});document.querySelectorAll("[data-remove-set]").forEach(b=>b.onclick=()=>{const e=active.exercises[+b.dataset.removeSet];if(e.sets.length>1){e.sets.pop();e.targetSets=e.sets.length;saveDraft();renderWorkout()}});document.querySelectorAll("[data-rest]").forEach(b=>b.onclick=()=>startRest(+b.dataset.rest,b));updateDone();
 }
 const FREE_CHOICES={strength:[
 "Pectoraux — Chest press","Pectoraux — Développé couché haltères","Pectoraux — Développé incliné haltères","Pectoraux — Développé décliné haltères","Pectoraux — Développé incliné machine","Pectoraux — Développé couché barre","Pectoraux — Écartés poulie vis-à-vis","Pectoraux — Écartés poulie haute vers basse","Pectoraux — Écartés poulie basse vers haute","Pectoraux — Écartés haltères","Pectoraux — Pec deck / butterfly","Pectoraux — Pompes","Pectoraux — Dips assistés",
@@ -118,7 +120,13 @@ document.getElementById("freeAddExercise").onclick=()=>{
  document.getElementById("freeExerciseName").value="";saveDraft();renderWorkout();toast(name+" ajouté");
 };
 function updateDone(){let n=active.exercises.reduce((a,e)=>a+e.sets.filter(s=>s.done).length,0);document.getElementById("setsDone").textContent=n}
-function startRest(sec){clearInterval(restInterval);restLeft=sec;let btn=document.querySelector(".rest-btn");if(btn)btn.textContent="⏱ 01:30";restInterval=setInterval(()=>{restLeft--;let m=String(Math.floor(restLeft/60)).padStart(2,"0"),s=String(restLeft%60).padStart(2,"0");let b=document.querySelector(".rest-btn");if(b)b.textContent=`⏱ ${m}:${s}`;if(restLeft<=0){clearInterval(restInterval);toast("Récupération terminée !");if(navigator.vibrate)navigator.vibrate(180)}},1000)}
+let activeRestButton=null;
+function startRest(sec,button){
+ clearInterval(restInterval);activeRestButton=button;restLeft=sec;
+ const update=()=>{if(!activeRestButton)return;const m=String(Math.floor(restLeft/60)).padStart(2,"0"),s=String(restLeft%60).padStart(2,"0");activeRestButton.textContent="⏱ "+m+":"+s};
+ update();
+ restInterval=setInterval(()=>{restLeft--;update();if(restLeft<=0){clearInterval(restInterval);activeRestButton.textContent="▶ Démarrer 1:30";activeRestButton=null;toast("Récupération terminée !");if(navigator.vibrate)navigator.vibrate(180)}},1000);
+}
 document.getElementById("finishWorkout").onclick=()=>{
  if(!active)return;
  const allSets=active.exercises.reduce((a,e)=>a+e.sets.length,0);
@@ -126,8 +134,8 @@ document.getElementById("finishWorkout").onclick=()=>{
  const missing=allSets-doneSets;
  if(doneSets===0){toast("Valide au moins une série avant d'enregistrer");return}
  const question=missing>0
-  ? "Il reste "+missing+" série(s) non validée(s) sur "+allSets+".\\n\\nVeux-tu quand même terminer et enregistrer la séance ?\\n\\nOK : enregistrer quand même\\nAnnuler : revenir à la séance pour compléter les séries."
-  : "Toutes les séries sont validées ("+doneSets+"/"+allSets+").\\n\\nConfirmer l'enregistrement définitif de cette séance ?";
+  ? "Il reste "+missing+" série(s) non validée(s) sur "+allSets+".\n\nVeux-tu quand même terminer et enregistrer la séance ?\n\nOK : enregistrer quand même\nAnnuler : revenir à la séance pour compléter les séries."
+  : "Toutes les séries sont validées ("+doneSets+"/"+allSets+").\n\nConfirmer l'enregistrement définitif de cette séance ?";
  if(!window.confirm(question))return;
  const session={id:"session_"+Date.now(),date:new Date().toISOString(),name:active.name,duration:Math.round((Date.now()-startTime)/60000),exercises:active.exercises.map(e=>({...e,sets:e.sets.map(s=>({...s}))}))};
  data.sessions.push(session);
@@ -147,8 +155,10 @@ document.getElementById("addWeightBtn").onclick=()=>{go("settings");document.get
 function drawChart(canvas,items,key="kg",unit="kg"){
  if(!canvas)return;
  const valid=items.filter(x=>x[key]!=null&&Number.isFinite(Number(x[key])));
- const dpr=window.devicePixelRatio||1,w=canvas.clientWidth||300,h=canvas.height;
- canvas.width=w*dpr;canvas.height=h*dpr;
+ const dpr=window.devicePixelRatio||1,w=canvas.clientWidth||300;
+ const h=Number(canvas.dataset.logicalHeight||canvas.getAttribute("height"))||135;
+ canvas.dataset.logicalHeight=String(h);
+ canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);
  const c=canvas.getContext("2d");c.scale(dpr,dpr);c.clearRect(0,0,w,h);
  if(!valid.length){c.fillStyle="#806a72";c.font="12px sans-serif";c.fillText("Ajoute plusieurs mesures pour voir l'évolution.",8,30);return}
  const vals=valid.map(x=>Number(x[key]));
@@ -189,7 +199,11 @@ function editSavedSession(index){
  }
  data.sessions[index]=draft;if(!save()){data.sessions[index]=original;return}toast("Séance modifiée et enregistrée");
 }
-document.getElementById("sessionHistory").addEventListener("click",e=>{const b=e.target.closest("[data-edit-session]");if(b){e.preventDefault();editSavedSession(Number(b.dataset.editSession))}});
+document.getElementById("sessionHistory").addEventListener("click",e=>{
+ const del=e.target.closest("[data-delete-session]");
+ if(del){e.preventDefault();const index=Number(del.dataset.deleteSession);if(confirm("Supprimer définitivement cette séance ?")){data.sessions.splice(index,1);save();toast("Séance supprimée")}return}
+ const b=e.target.closest("[data-edit-session]");if(b){e.preventDefault();editSavedSession(Number(b.dataset.editSession))}
+});
 let showAllWeightHistory=false;
 function renderWeightHistory(){
  const el=document.getElementById("weightHistory");if(!el)return;
@@ -210,13 +224,13 @@ function renderProgress(){
  const done=s.exercises.flatMap(e=>e.sets.filter(x=>x.done).map(x=>({...x,exercise:e.name})));
  const volume=done.reduce((a,x)=>a+(Number(x.kg)||0)*(Number(x.reps)||0),0);
  const max=done.reduce((a,x)=>Math.max(a,Number(x.kg)||0),0);
- return '<details class="session-detail"><summary><div><b>'+s.name+'</b><small>'+new Date(s.date).toLocaleDateString("fr-FR")+' · '+(s.duration||0)+' min · '+done.length+' séries</small></div><strong>'+Math.round(volume).toLocaleString("fr-FR")+' kg</strong></summary><button type="button" class="primary edit-session-btn" data-edit-session="'+(data.sessions.length-1-idx)+'">✎ Modifier cette séance</button><div class="session-metrics"><span><small>Volume total</small><b>'+Math.round(volume).toLocaleString("fr-FR")+' kg</b></span><span><small>Charge max</small><b>'+max+' kg</b></span><span><small>Exercices</small><b>'+s.exercises.length+'</b></span><span><small>Séries validées</small><b>'+done.length+'</b></span></div>'+s.exercises.map(e=>{const sets=e.sets.filter(x=>x.done);return '<div class="session-exercise"><b>'+e.name+'</b><small>'+(sets.length?e.type==='cardio'?sets.map(x=>(x.minutes||0)+' min · '+(x.km||0)+' km').join(' · '):sets.map(x=>(x.kg||0)+' kg × '+(x.reps||0)+' reps').join(' · '):'Aucune série validée')+'</small></div>'}).join("")+'</details>';
+ return '<details class="session-detail"><summary><div><b>'+s.name+'</b><small>'+new Date(s.date).toLocaleDateString("fr-FR")+' · '+(s.duration||0)+' min · '+done.length+' séries</small></div><strong>'+Math.round(volume).toLocaleString("fr-FR")+' kg</strong></summary><button type="button" class="primary edit-session-btn" data-edit-session="'+(data.sessions.length-1-idx)+'">✎ Modifier cette séance</button><button type="button" class="danger delete-session-btn" data-delete-session="'+(data.sessions.length-1-idx)+'">Supprimer cette séance</button><div class="session-metrics"><span><small>Volume total</small><b>'+Math.round(volume).toLocaleString("fr-FR")+' kg</b></span><span><small>Charge max</small><b>'+max+' kg</b></span><span><small>Exercices</small><b>'+s.exercises.length+'</b></span><span><small>Séries validées</small><b>'+done.length+'</b></span></div>'+s.exercises.map(e=>{const sets=e.sets.filter(x=>x.done);return '<div class="session-exercise"><b>'+e.name+'</b><small>'+(sets.length?e.type==='cardio'?sets.map(x=>(x.minutes||0)+' min · '+(x.km||0)+' km').join(' · '):sets.map(x=>(x.kg||0)+' kg × '+(x.reps||0)+' reps').join(' · '):'Aucune série validée')+'</small></div>'}).join("")+'</details>';
 }).join("")||'<p class="hint">Tes séances terminées apparaîtront ici.</p>';
  let best={};data.sessions.forEach(s=>s.exercises.forEach(e=>e.sets.filter(x=>x.done).forEach(x=>{let k=+x.kg||0;if(k>(best[e.name]||0))best[e.name]=k})));
  document.getElementById("records").innerHTML=Object.entries(best).map(([n,k])=>{let reps=[];data.sessions.forEach(s=>s.exercises.filter(e=>e.name===n).forEach(e=>e.sets.filter(x=>x.done&&Number(x.kg)===k).forEach(x=>reps.push(Number(x.reps)||0))));return `<div class="history-item"><div>${n}<small>Meilleure répétition à cette charge : ${Math.max(0,...reps)} reps</small></div><strong>${k} kg</strong></div>`}).join("")||'<p class="hint">Valide des séries avec une charge pour créer tes records.</p>';
 }
 document.getElementById("exportData").onclick=async()=>{try{const payload={...data,photos:await getAllPhotos()};const blob=new Blob([JSON.stringify(payload,null,2)],{type:"application/json"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="gymtracker-sauvegarde.json";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);toast("Export prêt, photos incluses")}catch(e){toast("Export impossible : photos indisponibles")}};
-document.getElementById("importData").onchange=async e=>{try{let f=e.target.files[0];if(!f)return;let obj=JSON.parse(await f.text());if(!Array.isArray(obj.sessions)||!Array.isArray(obj.weights))throw Error();const photos=Array.isArray(obj.photos)?obj.photos:null;delete obj.photos;data=obj;if(!save())throw Error("Enregistrement impossible");if(photos)await replaceAllPhotos(photos);renderPhotos();toast(photos?"Données et photos importées":"Données importées")}catch{toast("Fichier de sauvegarde invalide ou import impossible")}e.target.value=""};
+document.getElementById("importData").onchange=async e=>{try{let f=e.target.files[0];if(!f)return;let obj=JSON.parse(await f.text());if(!Array.isArray(obj.sessions)||!Array.isArray(obj.weights))throw Error();obj.waists=Array.isArray(obj.waists)?obj.waists:[];obj.goalWeight=obj.goalWeight??null;const photos=Array.isArray(obj.photos)?obj.photos:null;delete obj.photos;if(!confirm("Importer cette sauvegarde et remplacer les données actuelles ?"))return;const previous=data;data=obj;if(!save()){data=previous;throw Error("Enregistrement impossible")}if(photos)await replaceAllPhotos(photos);renderPhotos();toast(photos?"Données et photos importées":"Données importées")}catch{toast("Fichier de sauvegarde invalide ou import impossible")}finally{e.target.value=""}};
 document.getElementById("resetData").onclick=async()=>{if(confirm("Effacer définitivement toutes tes données GymTracker sur cet appareil, y compris les photos ?")){data={sessions:[],weights:[],waists:[],goalWeight:null};if(!save())return;try{await replaceAllPhotos([]);renderPhotos();toast("Données et photos effacées")}catch{toast("Données effacées, mais suppression des photos impossible")}}};
 let deferredPrompt;window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferredPrompt=e;document.getElementById("installBtn").hidden=false});
 document.getElementById("installBtn").onclick=async()=>{if(deferredPrompt){deferredPrompt.prompt();deferredPrompt=null}else toast('Sur iPhone : Safari > Partager > Sur l’écran d’accueil')};
@@ -257,8 +271,6 @@ if("serviceWorker"in navigator){
  });
  window.addEventListener("load",async()=>{try{gymTrackerRegistration=await navigator.serviceWorker.register("./sw.js")}catch(e){}});
 }
-renderDashboard();renderProgress();
-
 // --- Évolution V2 : objectifs, mensurations, charges et photos ---
 function renderGoal(){
  const first=data.weights[0],last=data.weights.at(-1),goal=Number(data.goalWeight);
@@ -324,5 +336,7 @@ function renderPhotos(){const el=document.getElementById("photoGallery");if(!el)
 renderPhotos();
 document.getElementById("photoInput").onchange=async e=>{const files=[...e.target.files];for(const file of files){if(!file.type.startsWith("image/"))continue;const url=await new Promise(resolve=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.readAsDataURL(file)});photoStore("readwrite",s=>s.add({date:new Date().toISOString(),url}))}e.target.value="";setTimeout(()=>{renderPhotos();toast("Photos ajoutées")},300)};
 
-// Restore an in-progress workout after the app has initialized.
+// Render only after IndexedDB and every view helper have initialized.
+renderDashboard();
+renderProgress();
 restoreDraft();
