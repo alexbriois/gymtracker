@@ -3,8 +3,8 @@
  "short_name": "GymTracker",
  "start_url": "./",
  "display": "standalone",
- "background_color": "#0e1511",
- "theme_color": "#101713",
+ "background_color": "#100d10",
+ "theme_color": "#3b1728",
  "description": "Programme, séries, charges et progression sportive.",
  "icons": [
   {
