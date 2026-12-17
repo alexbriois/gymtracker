@@ -155,10 +155,10 @@ function drawChart(canvas,items,key="kg",unit="kg"){
  let min=Math.min(...vals),max=Math.max(...vals);const spread=max-min||Math.max(Math.abs(max)*.08,1);min-=spread*.18;max+=spread*.18;
  const pad=25,plotH=h-2*pad,plotW=w-2*pad;
  const pts=vals.map((v,i)=>({x:pad+plotW*(valid.length===1?.5:i/(valid.length-1)),y:h-pad-(v-min)/(max-min)*plotH}));
- c.strokeStyle="#e4cdd0";c.lineWidth=1;
+ c.strokeStyle="rgba(190,145,163,0.22)";c.lineWidth=1;
  for(let i=0;i<4;i++){const y=pad+i*plotH/3;c.beginPath();c.moveTo(pad,y);c.lineTo(w-pad,y);c.stroke()}
  c.strokeStyle="#b34a68";c.lineWidth=2.5;c.beginPath();pts.forEach((p,i)=>i?c.lineTo(p.x,p.y):c.moveTo(p.x,p.y));c.stroke();
- pts.forEach((p,i)=>{c.fillStyle="#b34a68";c.beginPath();c.arc(p.x,p.y,4,0,Math.PI*2);c.fill();if(i===pts.length-1){c.fillStyle="#2b1420";c.font="bold 11px sans-serif";const label=vals[i].toFixed(1)+" "+unit;c.fillText(label,Math.max(4,Math.min(p.x+7,w-c.measureText(label).width-4)),p.y-9)}});
+ pts.forEach((p,i)=>{c.fillStyle="#b34a68";c.beginPath();c.arc(p.x,p.y,4,0,Math.PI*2);c.fill();if(i===pts.length-1){c.fillStyle="#f4eef0";c.font="bold 11px sans-serif";const label=vals[i].toFixed(1)+" "+unit;c.fillText(label,Math.max(4,Math.min(p.x+7,w-c.measureText(label).width-4)),p.y-9)}});
  c.fillStyle="#806a72";c.font="9px sans-serif";
  const first=new Date(valid[0].date).toLocaleDateString("fr-FR",{day:"2-digit",month:"2-digit"}),last=new Date(valid.at(-1).date).toLocaleDateString("fr-FR",{day:"2-digit",month:"2-digit"});
  c.fillText(first,pad,h-5);if(valid.length>1)c.fillText(last,Math.max(pad,w-pad-c.measureText(last).width),h-5);
@@ -204,7 +204,7 @@ function renderWeightHistory(){
  if(toggle)toggle.onclick=()=>{showAllWeightHistory=!showAllWeightHistory;renderWeightHistory()};
 }
 function renderProgress(){
- drawChart(document.getElementById("progressChart"),data.weights);drawChart(document.getElementById("waistChart"),data.waists,"cm","cm");drawCompositionChart();renderWaists();renderExerciseProgress();renderPhotos();
+ drawChart(document.getElementById("progressChart"),data.weights);drawChart(document.getElementById("waistChart"),data.waists,"kg","cm");drawCompositionChart();renderWaists();renderExerciseProgress();renderPhotos();
  renderWeightHistory();
  document.getElementById("sessionHistory").innerHTML=data.sessions.slice().reverse().map((s,idx)=>{
  const done=s.exercises.flatMap(e=>e.sets.filter(x=>x.done).map(x=>({...x,exercise:e.name})));
@@ -215,9 +215,9 @@ function renderProgress(){
  let best={};data.sessions.forEach(s=>s.exercises.forEach(e=>e.sets.filter(x=>x.done).forEach(x=>{let k=+x.kg||0;if(k>(best[e.name]||0))best[e.name]=k})));
  document.getElementById("records").innerHTML=Object.entries(best).map(([n,k])=>{let reps=[];data.sessions.forEach(s=>s.exercises.filter(e=>e.name===n).forEach(e=>e.sets.filter(x=>x.done&&Number(x.kg)===k).forEach(x=>reps.push(Number(x.reps)||0))));return `<div class="history-item"><div>${n}<small>Meilleure répétition à cette charge : ${Math.max(0,...reps)} reps</small></div><strong>${k} kg</strong></div>`}).join("")||'<p class="hint">Valide des séries avec une charge pour créer tes records.</p>';
 }
-document.getElementById("exportData").onclick=()=>{let blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"}),a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="gymtracker-sauvegarde.json";a.click();URL.revokeObjectURL(a.href);toast("Export prêt")};
-document.getElementById("importData").onchange=async e=>{try{let f=e.target.files[0];if(!f)return;let obj=JSON.parse(await f.text());if(!Array.isArray(obj.sessions)||!Array.isArray(obj.weights))throw Error();data=obj;save();toast("Données importées")}catch{toast("Fichier de sauvegarde invalide")}e.target.value=""};
-document.getElementById("resetData").onclick=()=>{if(confirm("Effacer définitivement toutes tes données GymTracker sur cet appareil ?")){data={sessions:[],weights:[],waists:[],goalWeight:null};save();toast("Données effacées")}};
+document.getElementById("exportData").onclick=async()=>{try{const payload={...data,photos:await getAllPhotos()};const blob=new Blob([JSON.stringify(payload,null,2)],{type:"application/json"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="gymtracker-sauvegarde.json";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);toast("Export prêt, photos incluses")}catch(e){toast("Export impossible : photos indisponibles")}};
+document.getElementById("importData").onchange=async e=>{try{let f=e.target.files[0];if(!f)return;let obj=JSON.parse(await f.text());if(!Array.isArray(obj.sessions)||!Array.isArray(obj.weights))throw Error();const photos=Array.isArray(obj.photos)?obj.photos:null;delete obj.photos;data=obj;if(!save())throw Error("Enregistrement impossible");if(photos)await replaceAllPhotos(photos);renderPhotos();toast(photos?"Données et photos importées":"Données importées")}catch{toast("Fichier de sauvegarde invalide ou import impossible")}e.target.value=""};
+document.getElementById("resetData").onclick=async()=>{if(confirm("Effacer définitivement toutes tes données GymTracker sur cet appareil, y compris les photos ?")){data={sessions:[],weights:[],waists:[],goalWeight:null};if(!save())return;try{await replaceAllPhotos([]);renderPhotos();toast("Données et photos effacées")}catch{toast("Données effacées, mais suppression des photos impossible")}}};
 let deferredPrompt;window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferredPrompt=e;document.getElementById("installBtn").hidden=false});
 document.getElementById("installBtn").onclick=async()=>{if(deferredPrompt){deferredPrompt.prompt();deferredPrompt=null}else toast('Sur iPhone : Safari > Partager > Sur l’écran d’accueil')};
 let gymTrackerRegistration=null,applyUpdateOnControllerChange=false;
@@ -275,7 +275,6 @@ document.getElementById("saveGoal").onclick=()=>{let v=Number(document.getElemen
 document.getElementById("saveWaist").onclick=()=>{let v=Number(document.getElementById("waistInput").value);if(!v||v<30||v>250){toast("Entre une mesure valide");return}data.waists.push({date:new Date().toISOString(),kg:v});data.waists.sort((a,b)=>a.date.localeCompare(b.date));save();document.getElementById("waistInput").value="";toast("Tour de taille enregistré")};
 document.getElementById("addWaistBtn").onclick=()=>{go("settings");document.getElementById("waistInput").focus()};
 function renderWaists(){const el=document.getElementById("waistHistory");if(!el)return;el.innerHTML=data.waists.slice().reverse().map(x=>'<div class="history-item"><div>'+new Date(x.date).toLocaleDateString("fr-FR")+'</div><strong>'+Number(x.kg).toFixed(1)+' cm</strong></div>').join("")||'<p class="hint">Aucune mesure enregistrée.</p>'}
-function drawChart(canvas,items,unit="kg"){if(!canvas)return;let dpr=window.devicePixelRatio||1,w=canvas.clientWidth||300,h=canvas.height;canvas.width=w*dpr;canvas.height=h*dpr;let c=canvas.getContext("2d");c.scale(dpr,dpr);c.clearRect(0,0,w,h);if(!items.length){c.fillStyle="#806a72";c.font="12px sans-serif";c.fillText("Tes mesures apparaîtront ici.",8,30);return}let vals=items.map(x=>+x.kg),min=Math.min(...vals)-1,max=Math.max(...vals)+1;if(max===min)max=min+1;let pad=24,pts=vals.map((v,i)=>({x:pad+(w-2*pad)*(items.length===1?.5:i/(items.length-1)),y:h-pad-(v-min)/(max-min)*(h-2*pad)}));c.strokeStyle="#e4cdd0";c.lineWidth=1;for(let i=0;i<4;i++){let y=pad+i*(h-2*pad)/3;c.beginPath();c.moveTo(pad,y);c.lineTo(w-pad,y);c.stroke()}c.strokeStyle="#b34a68";c.lineWidth=2.5;c.beginPath();pts.forEach((p,i)=>i?c.lineTo(p.x,p.y):c.moveTo(p.x,p.y));c.stroke();pts.forEach((p,i)=>{c.fillStyle="#b34a68";c.beginPath();c.arc(p.x,p.y,4,0,Math.PI*2);c.fill();if(i===pts.length-1){c.fillStyle="#2b1420";c.font="bold 11px sans-serif";c.fillText(vals[i].toFixed(1)+" "+unit,Math.min(p.x+7,w-65),p.y-9)}})}
 function allExerciseNames(){return [...new Set(data.sessions.flatMap(s=>s.exercises.map(e=>e.name)))].sort()}
 function renderExerciseProgress(){const sel=document.getElementById("exerciseSelect");if(!sel)return;const chosen=sel.value,names=allExerciseNames();sel.innerHTML='<option value="">Choisir un exercice</option>'+names.map(n=>'<option>'+n+'</option>').join("");if(names.includes(chosen))sel.value=chosen;drawExercise(chosen||sel.value)}
 function drawExercise(name){
@@ -295,9 +294,35 @@ function drawExercise(name){
  hint.textContent=allTargetsMet?"Toutes les répétitions cibles sont atteintes : essaie la petite hausse proposée si ta technique reste propre.":"Conserve cette charge et cherche à atteindre toutes tes répétitions cibles avant d’augmenter.";
 }
 document.getElementById("exerciseSelect").onchange=e=>drawExercise(e.target.value);
-var photoDB;
-function photoStore(mode,fn){if(!photoDB)return;photoDB.onsuccess=()=>{let db=photoDB.result,tx=db.transaction("photos",mode),store=tx.objectStore("photos");fn(store)}}
-photoDB=(()=>{let request=indexedDB.open("GymTrackerPhotos",1);request.onupgradeneeded=()=>request.result.createObjectStore("photos",{keyPath:"id",autoIncrement:true});return request})();
+const photoDBPromise=new Promise((resolve,reject)=>{
+ const request=indexedDB.open("GymTrackerPhotos",1);
+ request.onupgradeneeded=()=>{if(!request.result.objectStoreNames.contains("photos"))request.result.createObjectStore("photos",{keyPath:"id",autoIncrement:true})};
+ request.onsuccess=()=>resolve(request.result);
+ request.onerror=()=>reject(request.error||new Error("Ouverture des photos impossible"));
+});
+function photoStore(mode,fn){
+ photoDBPromise.then(db=>{
+  const tx=db.transaction("photos",mode),store=tx.objectStore("photos");
+  fn(store);
+ }).catch(()=>toast("Stockage des photos indisponible"));
+}
+function getAllPhotos(){
+ return photoDBPromise.then(db=>new Promise((resolve,reject)=>{
+  const request=db.transaction("photos","readonly").objectStore("photos").getAll();
+  request.onsuccess=()=>resolve(request.result||[]);
+  request.onerror=()=>reject(request.error);
+ }));
+}
+function replaceAllPhotos(photos){
+ return photoDBPromise.then(db=>new Promise((resolve,reject)=>{
+  const tx=db.transaction("photos","readwrite"),store=tx.objectStore("photos");
+  store.clear();(photos||[]).forEach(photo=>{const copy={...photo};delete copy.id;store.add(copy)});
+  tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);
+ }));
+}
 function renderPhotos(){const el=document.getElementById("photoGallery");if(!el)return;photoStore("readonly",store=>{let r=store.getAll();r.onsuccess=()=>{el.innerHTML=r.result.sort((a,b)=>a.date.localeCompare(b.date)).map(p=>'<figure><img src="'+p.url+'" alt="Photo de progression"><figcaption>'+new Date(p.date).toLocaleDateString("fr-FR")+' <button data-photo-del="'+p.id+'" aria-label="Supprimer">×</button></figcaption></figure>').join("")||'<p class="hint">Tes photos de progression apparaîtront ici.</p>';el.querySelectorAll("[data-photo-del]").forEach(b=>b.onclick=()=>{if(confirm("Supprimer cette photo ?"))photoStore("readwrite",s=>{s.delete(Number(b.dataset.photoDel));setTimeout(renderPhotos,100)})})}})}
 renderPhotos();
 document.getElementById("photoInput").onchange=async e=>{const files=[...e.target.files];for(const file of files){if(!file.type.startsWith("image/"))continue;const url=await new Promise(resolve=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.readAsDataURL(file)});photoStore("readwrite",s=>s.add({date:new Date().toISOString(),url}))}e.target.value="";setTimeout(()=>{renderPhotos();toast("Photos ajoutées")},300)};
+
+// Restore an in-progress workout after the app has initialized.
+restoreDraft();
