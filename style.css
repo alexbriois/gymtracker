@@ -6,3 +6,5 @@
 .free-builder{margin-bottom:14px}.free-builder label{display:block;margin:12px 0 6px;color:var(--muted);font-size:13px}.free-builder .dark-select,.free-builder input{width:100%;margin-bottom:4px}.free-builder[hidden]{display:none!important}.free-session-card{border:1px solid #57d18a!important;background:linear-gradient(135deg,#193c2a,#13241a)!important}.cardio-row{grid-template-columns:28px 1fr 1fr 48px}
 
 .edit-session-btn{display:block!important;width:100%;margin:12px 0;padding:14px!important;font-weight:700;font-size:15px}
+
+.exercise-insight-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px 0}.exercise-insight-grid>div{background:rgba(0,0,0,.22);border:1px solid rgba(120,170,140,.18);border-radius:13px;padding:13px;display:flex;flex-direction:column;gap:5px}.exercise-insight-grid small,.exercise-insight-grid span{color:var(--muted,#aab8af);font-size:12px}.exercise-insight-grid b{font-size:22px;color:var(--text,#f4f8f5)}
