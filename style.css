@@ -44,3 +44,7 @@
  #progress .chart-head .dark-select{font-size:13px;padding:8px}
  #progress .history-item{gap:6px}
 }
+
+/* Sélecteur de composition : largeur compacte, sans étirer le panneau */
+#progress #compositionMetric{width:auto;max-width:100%;min-width:0;flex:0 1 auto;white-space:nowrap}
+@media(max-width:380px){#progress #compositionMetric{width:auto;max-width:100%;flex:0 1 auto}}
