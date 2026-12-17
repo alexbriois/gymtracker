@@ -24,7 +24,9 @@
 #progress .panel{padding:12px 13px;margin:9px 0;border-radius:15px}#progress .chart-head{font-size:13px;margin-bottom:7px}#progress .history-item{padding:9px 0;font-size:11px}#progress .exercise-insight-grid{gap:7px;margin:9px 0}#progress .exercise-insight-grid>div{padding:10px}#progress .exercise-insight-grid b{font-size:19px}#progress .photo-grid{gap:7px}
 
 .body-comp-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}.body-comp-grid label{display:block;color:var(--muted);font-size:11px}.body-comp-grid input{display:block;width:100%;min-width:0;margin-top:5px;background:#0f1812;border:1px solid var(--line);border-radius:9px;color:var(--text);padding:11px 8px;font-size:14px}.body-comp-grid input::placeholder{color:#65756a}
-\n.composition-summary{display:flex;flex-direction:column;gap:4px;margin:2px 0 8px}.composition-summary strong{font-size:23px;color:var(--green)}.composition-summary small{font-size:11px;color:var(--muted);line-height:1.4}\n
+
+.composition-summary{display:flex;flex-direction:column;gap:4px;margin:2px 0 8px}.composition-summary strong{font-size:23px;color:var(--green)}.composition-summary small{font-size:11px;color:var(--muted);line-height:1.4}
+
 /* Ajustements d'affichage mobile des graphiques et historiques */
 #progress .panel{min-width:0;overflow:hidden}
 #progress .chart-head{min-width:0;gap:8px;flex-wrap:wrap}
@@ -108,7 +110,7 @@ body{background:radial-gradient(ellipse at 50% -15%,#3b1b2a 0%,transparent 48%),
 
 /* Historique des pesées : aperçu court, développement à la demande */
 #progress #weightHistory{margin-top:4px}
-#progress .history-toggle{display:block;width:100%;margin-top:8px;padding:10px 12px;border:1px solid #d8aab5;border-radius:11px;background:#f7e8e9;color:#963752;font-size:12px;font-weight:700}
+#progress .history-toggle{display:block;width:100%;margin-top:8px;padding:10px 12px;border:1px solid #754056;border-radius:11px;background:#30202a;color:#e6aabd;font-size:12px;font-weight:700}
 #progress #weightHistory .history-item{padding:7px 0}
 
 /* Composition corporelle : bloc très compact sur mobile */
@@ -144,3 +146,6 @@ body{background:radial-gradient(ellipse at 50% -15%,#3b1b2a 0%,transparent 48%),
 html{min-height:100%;background:#100d10}
 body{min-height:100vh;min-height:100dvh;background-color:#100d10}
 .tabbar{bottom:0;padding-bottom:calc(12px + env(safe-area-inset-bottom));background:#1c1219}
+
+/* Contraste final des graphiques et historique en thème sombre */
+#progress .history-toggle{border-color:#754056;background:#30202a;color:#e6aabd}
