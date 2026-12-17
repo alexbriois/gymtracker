@@ -139,3 +139,8 @@ body{background:radial-gradient(ellipse at 50% -15%,#3b1b2a 0%,transparent 48%),
 .tab .tab-icon{width:34px;height:29px;display:grid;place-items:center}
 .tab .tab-icon svg{display:block;width:21px;height:21px;max-width:21px;max-height:21px}
 .tabbar{padding-top:7px;padding-bottom:calc(7px + env(safe-area-inset-bottom))}
+
+/* iPhone : fond sombre jusque dans la zone de sécurité inférieure */
+html{min-height:100%;background:#100d10}
+body{min-height:100vh;min-height:100dvh;background-color:#100d10}
+.tabbar{bottom:0;padding-bottom:calc(12px + env(safe-area-inset-bottom));background:#1c1219}
